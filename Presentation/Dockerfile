@@ -25,7 +25,7 @@ COPY --from=build /app/dist/Presentation/browser/ /usr/share/nginx/html/
 # PORT: puerto donde escucha nginx (los PaaS lo inyectan).
 # BUSINESS_URL: URL base de la capa de negocio SIN /api y SIN "/" final.
 #   Docker Compose -> http://webnegocio
-#   Render         -> https://citas-negocio.onrender.com
+#   Render         -> https://gym-negocio.onrender.com
 ENV PORT=80 \
     BUSINESS_URL=http://webnegocio \
     NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1
