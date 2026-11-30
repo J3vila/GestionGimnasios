@@ -58,11 +58,7 @@ $errorMiddleware->setErrorHandler(
 $app->add(function (Request $request, RequestHandlerInterface $handler) use ($app): Response {
 	$origin = $request->getHeaderLine('Origin');
 	// Orígenes permitidos separados por coma:
-	//  - http://localhost:4200 -> ng serve (web)
-	//  - http://localhost      -> WebView de Capacitor en Android (androidScheme: 'http')
-	//  - https://localhost / capacitor://localhost -> esquemas por defecto de Capacitor (Android / iOS)
-	$allowedOrigins = array_map('trim', explode(
-		',',
+
 		$_ENV['CORS_ALLOWED_ORIGINS']
 		?? $_ENV['CORS_ALLOWED_ORIGIN']
 		?? 'http://localhost:4200,http://localhost:4300,http://localhost,https://localhost,capacitor://localhost'

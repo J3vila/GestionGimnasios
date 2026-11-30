@@ -1,11 +1,5 @@
-# ==========================================================================
-#  Nginx de la capa de PRESENTACIÓN
-#  - Sirve la SPA de Angular
-#  - Reenvía /api/* a la capa de NEGOCIO (reverse proxy). Así el navegador
-#    solo habla con un dominio: no hay CORS ni "mixed content", y la URL de
-#    negocio se cambia con una variable de entorno sin recompilar Angular.
-#  ${PORT}, ${BUSINESS_URL} y ${NGINX_LOCAL_RESOLVERS} los reemplaza envsubst.
-# ==========================================================================
+# Nginx de la capa de Presentación: sirve la SPA y reenvía /api/ a Negocio.
+# Las variables ${PORT}, ${BUSINESS_URL} y ${NGINX_LOCAL_RESOLVERS} las reemplaza envsubst.
 server {
     listen ${PORT};
     listen [::]:${PORT};
@@ -37,7 +31,7 @@ server {
         add_header Cache-Control "public, immutable";
     }
 
-    # Rutas del router de Angular -> index.html
+    # Rutas del router de Angular al index.html
     location / {
         try_files $uri $uri/ /index.html;
         add_header Cache-Control "no-cache";

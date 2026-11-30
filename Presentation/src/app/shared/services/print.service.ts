@@ -17,7 +17,6 @@ const COLORES: [number, number, number][] = [
 
 @Service()
 export class PrintService {
-    //print(columna : string[], cuerpo : Array<any>, encabezado : string, guardar? : boolean) {
     print(columnHeaders: string[], rows: CellInput[][], title: string, save = false, grafico?: GraficoReporte, subtitulo?: string): void {
 
         const doc = new jsPDF({

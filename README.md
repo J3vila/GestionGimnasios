@@ -2,6 +2,7 @@
 
 Proyecto Final de **IF0009 Desarrollo de Software IV** (UCR, Sede del Caribe, II ciclo 2026).
 
+
 Plataforma empresarial distribuida y móvil para administrar un gimnasio: clientes, entrenadores, planes y membresías, sesiones de entrenamiento, reportes y usuarios por rol. Está construida en capas, cada una en su propio contenedor Docker, siguiendo la arquitectura del proyecto CitasMedicas trabajado en clase.
 
 | Capa | Tecnología | Contenedor | Puerto |
@@ -11,6 +12,14 @@ Plataforma empresarial distribuida y móvil para administrar un gimnasio: client
 | API de Negocio (servicios, validación, JWT, roles) | PHP 8.5, Slim 4, Respect/Validation, Guzzle, firebase/php-jwt | `web_negocio` | 9090 |
 | Front-end web (SPA) | Angular 22, Angular Material, Signal Forms, Tailwind, servido por Nginx | `web_presentacion` | 4200 |
 | App móvil | La misma SPA empaquetada con Capacitor 8 (Android) | — | — |
+
+## Integrantes del equipo
+
+| Nombre | Carné |
+|---|---|
+| Jose Hernández Avendaño | CC4F893 |
+| Emanuel Zambrano Campos | C4L139 |
+| Joseph Evila Solís | C4E985 |
 
 ## Requisitos
 

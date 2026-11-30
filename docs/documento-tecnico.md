@@ -2,6 +2,7 @@
 
 **Curso:** IF0009 Desarrollo de Software IV · Universidad de Costa Rica, Sede del Caribe · II ciclo 2026
 **Proyecto:** Plataforma Empresarial Distribuida y Móvil (contenerizada)
+**Integrantes:** Jose Hernández Avendaño, Emanuel Zambrano Campos y Joseph Evíla Solis
 
 ---
 
@@ -15,6 +16,14 @@ Gestión de Gimnasios es una solución multicapa y distribuida para la administr
 - **Contenedores Docker** orquestados con Docker Compose.
 
 El proyecto toma como base la arquitectura, librerías y patrones del proyecto CitasMedicas desarrollado en clase (rama `prep` del repositorio del curso). El módulo Médicos de CitasMedicas es el patrón de referencia de todos los módulos.
+
+## 1.1 Integrantes del equipo
+
+| Nombre | Carné |
+|---|---|
+| Jose Hernández Avendaño | CC4F893 |
+| Emanuel Zambrano Campos | C4L139 |
+| Joseph Evila Solís | C4E985 |
 
 ## 2. Arquitectura
 
@@ -75,7 +84,7 @@ flowchart LR
 | `webnegocio` | `Business/Dockerfile` (php:8.5-apache) | Composer con PHPUnit; copia `tests/` y `phpunit.xml`. |
 | `webpresentacion` | `Presentation/Dockerfile` | Build multietapa: Node 24 + pnpm compila Angular; Nginx sirve la SPA y reenvía `/api/*` a `webnegocio`. |
 
-Para la publicación en la nube se puede seguir la guía de despliegue del curso (`despliegue/Guia-Despliegue-CitasMedicas.html`), que usa los mismos Dockerfiles (Render + Aiven, Oracle Cloud, Cloud Run o Azure for Students).
+Para la publicación en la nube, la carpeta `despliegue/sobrescribir/` contiene los archivos que se sobrescriben sobre el proyecto para produccion: Dockerfiles y entrypoints de cada capa, `docker-compose.prod.yml`, `render.yaml`, `Caddyfile` y `.env.prod.example` (plantilla de variables de entorno).
 
 ## 3. Modelo Entidad-Relación
 
