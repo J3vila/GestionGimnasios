@@ -67,7 +67,6 @@ Incluye **Mi Carné Digital** con integración de hardware nativo mediante **Cap
 
 ## Documentación
 
-- `docs/documento-tecnico.md`: introducción, arquitectura, diagrama de componentes, modelo E-R, diseño de la API y reglas de negocio.
 - `docs/openapi.yaml`: especificación OpenAPI 3 (Swagger) de la API, servida de forma interactiva en `/api/docs` (y descargable en `/api/docs/openapi.yaml` para importar en Postman).
 - `docs/manual-usuario.md`: guía de uso por rol.
 
@@ -79,7 +78,7 @@ GestionGimnasios/
 ├── Data/            API de Datos (controllers, Models Eloquent)
 ├── Presentation/    Angular (web) + Capacitor (android) + Dockerfile Nginx
 ├── db_dump/         scripts.sql (tablas, PK/FK, procedimientos, seeders)
-├── docs/            Documentación técnica, OpenAPI y manual de usuario
+├── docs/            Especificación OpenAPI y manual de usuario
 ├── docker-compose.yml
 └── db_password.txt  Contraseña de MySQL (Docker secret, solo desarrollo)
 ```
