@@ -70,11 +70,12 @@ paths:
   /auth/loggout/{id}:
     delete:
       tags: [Autenticación]
-      summary: Cierra la sesión (invalida el token de refresco)
-      security: []
+      summary: Cierra la sesión (invalida el token de refresco del usuario autenticado)
       parameters: [{ $ref: '#/components/parameters/Id' }]
       responses:
         '200': { $ref: '#/components/responses/Mensaje' }
+        '401': { $ref: '#/components/responses/NoAutorizado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
 
   /usuarios/perfil:
     get:

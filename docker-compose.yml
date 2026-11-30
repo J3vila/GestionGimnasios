@@ -19,10 +19,18 @@ services:
       - ./mysql:/var/lib/mysql
     secrets:
       - db_password
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
   webdatos:
     container_name: web_datos
     environment:
       DB_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
     volumes:
       - ./Data/public:/var/www/html/public
       - ./Data/src:/var/www/html/src
@@ -32,7 +40,8 @@ services:
     ports:
       - 8080:80
     depends_on:
-      - db
+      db:
+        condition: service_healthy
   webnegocio:
     container_name: web_negocio
     volumes:

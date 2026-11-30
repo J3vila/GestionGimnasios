@@ -1,6 +1,8 @@
 -- Gestión de Gimnasios - Script de base de datos MySQL
 -- Tablas, llaves, procedimientos almacenados y datos iniciales.
 SET NAMES utf8mb4;
+CREATE DATABASE IF NOT EXISTS gimnasio CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE gimnasio;
 
 -- Tablas del Sistema
 CREATE TABLE roles (
@@ -298,7 +300,6 @@ END //
 DELIMITER ;
 
 -- Datos iniciales (seeders)
-use gimnasio;
 
 insert into roles (nombre) values ('Administrador');
 insert into roles (nombre) values ('Entrenador');
