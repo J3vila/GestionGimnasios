@@ -20,5 +20,6 @@ RUN composer install
 RUN composer dump-autoload
 
 COPY ./Business/tests ./tests
+COPY ./docs/openapi.yaml ./docs/openapi.yaml
 
 RUN sed -i 's/DocumentRoot.*$/DocumentRoot \/var\/www\/html\/public/' /etc/apache2/sites-enabled/000-default.conf

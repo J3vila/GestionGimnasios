@@ -3,7 +3,8 @@
 mysql
 Presentation
 despliegue
-docs
+docs/*
+!docs/openapi.yaml
 **/vendor
 **/node_modules
 **/RestRequest

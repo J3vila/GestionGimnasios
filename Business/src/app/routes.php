@@ -20,6 +20,12 @@ $app->group('/api', function(RouteCollectorProxy $api) use ($admin, $todos, $adm
         $endpoint->patch('/refresh-session/{id}', Auth::class . ':refreshSession');
     });
 
+    // Documentación interactiva OpenAPI / Swagger UI (pública, excluida de JWT en App.php)
+    $api->group('/docs', function(RouteCollectorProxy $endpoint) {
+        $endpoint->get('[/]', Docs::class . ':ui');
+        $endpoint->get('/openapi.yaml', Docs::class . ':spec');
+    });
+
     // Usuarios: fuera de /api/auth para que exijan token
     $api->group('/usuarios', function(RouteCollectorProxy $endpoint) use ($admin, $todos) {
         $endpoint->get('/perfil', Usuario::class . ':perfil')->add($todos);
