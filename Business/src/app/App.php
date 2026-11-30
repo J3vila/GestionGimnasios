@@ -43,7 +43,12 @@ $app->add(new JwtAuthentication(
 	]
 ));
 
-$errorMiddleware = $app->addErrorMiddleware(true, true, true);
+$displayErrors = filter_var($_ENV['APP_DEBUG'] ?? false, FILTER_VALIDATE_BOOLEAN);
+$errorMiddleware = $app->addErrorMiddleware($displayErrors, true, true);
+$defaultErrorHandler = $errorMiddleware->getDefaultErrorHandler();
+if ($defaultErrorHandler instanceof \Slim\Handlers\ErrorHandler) {
+	$defaultErrorHandler->forceContentType('application/json');
+}
 $errorMiddleware->setErrorHandler(
 	AuthorizationException::class,
 	function ($request, AuthorizationException $exception, bool $displayErrorDetails) use ($app) {
@@ -61,10 +66,11 @@ $app->add(function (Request $request, RequestHandlerInterface $handler) use ($ap
 	//  - http://localhost:4200: ng serve (web)
 	//  - http://localhost: WebView de Capacitor en Android
 	//  - https://localhost y capacitor://localhost: esquemas por defecto de Capacitor
-	$allowedOrigins = array_map('trim', explode(',',
+	$allowedOrigins = array_map('trim', explode(
+		',',
 		$_ENV['CORS_ALLOWED_ORIGINS']
-			?? $_ENV['CORS_ALLOWED_ORIGIN']
-			?? 'http://localhost:4200,http://localhost:4300,http://localhost,https://localhost,capacitor://localhost'
+		?? $_ENV['CORS_ALLOWED_ORIGIN']
+		?? 'http://localhost:4200,http://localhost:4300,http://localhost,https://localhost,capacitor://localhost'
 	));
 	$isAllowed = $origin !== '' && in_array($origin, $allowedOrigins, true);
 

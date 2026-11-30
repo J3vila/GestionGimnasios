@@ -79,9 +79,9 @@ flowchart LR
 
 | Servicio | Imagen / Dockerfile | Detalle |
 |---|---|---|
-| `db` | `mysql:9.7` | Contraseña por Docker secret (`db_password.txt`); ejecuta `db_dump/scripts.sql` al iniciar por primera vez; datos persistidos en `./mysql`. |
-| `webdatos` | `Data/Dockerfile` (php:8.5-apache) | Extensiones pdo_mysql/mysqli, Composer, DocumentRoot en `public/`. |
-| `webnegocio` | `Business/Dockerfile` (php:8.5-apache) | Composer con PHPUnit; copia `tests/` y `phpunit.xml`. |
+| `db` | `mysql:9.7` | Contraseña por Docker secret (`db_password.txt`); `healthcheck` con `mysqladmin ping`; ejecuta `db_dump/scripts.sql` al iniciar por primera vez; datos persistidos en `./mysql`. |
+| `webdatos` | `Data/Dockerfile` (php:8.5-apache) | Extensiones `pdo_mysql`/`mysqli`, Composer, `DocumentRoot` en `public/`, lee el secret `db_password` vía `DB_PASSWORD_FILE` y espera a que `db` esté saludable. |
+| `webnegocio` | `Business/Dockerfile` (php:8.5-apache) | Composer con PHPUnit; copia `public/`, `src/`, `tests/`, `phpunit.xml` y `docs/openapi.yaml` para servir Swagger UI en `/api/docs`. |
 | `webpresentacion` | `Presentation/Dockerfile` | Build multietapa: Node 24 + pnpm compila Angular; Nginx sirve la SPA y reenvía `/api/*` a `webnegocio`. |
 
 Para la publicación en la nube, la carpeta `despliegue/sobrescribir/` contiene los archivos que se sobrescriben sobre el proyecto para produccion: Dockerfiles y entrypoints de cada capa, `docker-compose.prod.yml`, `render.yaml`, `Caddyfile` y `.env.prod.example` (plantilla de variables de entorno).
@@ -119,7 +119,7 @@ erDiagram
 
 ## 4. Seguridad
 
-- **Autenticación JWT** (HS256): `POST /api/auth/login` devuelve un token de acceso (con `sub`, `username` y `rol_id`) y un token de refresco firmado con otra llave y guardado en la BD. El front renueva la sesión automáticamente con `refresh-interceptor` cuando faltan 5 minutos para vencer y cierra la sesión al expirar.
+- **Autenticación JWT** (HS256): `POST /api/auth/login` devuelve un token de acceso (con `sub`, `username` y `rol_id`) y un token de refresco firmado con otra llave (`KEY_REF`) y guardado en la BD. El front renueva la sesión automáticamente con `refresh-interceptor` cuando faltan 5 minutos para vencer y cierra la sesión al expirar. `DELETE /api/auth/loggout/{id}` verifica la firma del token Bearer y que su `sub` coincida con `{id}` (evitando cierres de sesión no autorizados).
 - **Hash de contraseñas:** `password_hash` / `password_verify` (bcrypt). Nunca se devuelve la contraseña ni su hash.
 - **Autorización por rol en el backend:** `RoleMiddleware` decodifica el token, rechaza con **403** los roles no permitidos en cada ruta y entrega `usuario_id` y `rol_id` al controlador, que además verifica la **pertenencia** (un cliente solo ve y cancela sus sesiones; un entrenador solo ve y completa las suyas; un administrativo no puede eliminarse a sí mismo).
 - **Autorización en el frontend:** `authGuard` verifica `data.roles` de cada ruta (403), y el menú lateral y los botones solo se muestran a los roles autorizados.
@@ -152,7 +152,7 @@ La especificación completa está en **`docs/openapi.yaml`** (OpenAPI 3) y se si
 | Reportes | `GET /reportes/dashboard`, `/ingresos/{anio}`, `/membresias-plan`, `/sesiones-entrenador`, `/sesiones-estado` |
 
 **Paginación y limitación:** los listados `filter/{offset}/{limit}` aceptan `limit` entre 1 y 100 y devuelven `pagination {offset, limit, total}`.
-**Respuestas estandarizadas:** `{data}`, `{message}`, `{error}` o `{errors: {campo: mensaje}}` con los códigos 200, 201, 401, 403, 404, 409, 422 y 502. El manejo de errores es centralizado: `addErrorMiddleware` de Slim en ambas capas, un manejador JSON para errores de JWT, y la clase `BaseController` que traduce los fallos de comunicación con Datos a 502.
+**Respuestas estandarizadas:** `{data}`, `{message}`, `{error}` o `{errors: {campo: mensaje}}` con los códigos 200, 201, 401, 403, 404, 409, 422 y 502. El manejo de errores es centralizado: `addErrorMiddleware` de Slim configurado para forzar respuestas `application/json` en ambas capas (controlado por `APP_DEBUG`), un manejador JSON para errores de JWT, y la clase `BaseController` que traduce los fallos de comunicación con Datos a 502.
 
 ### Reglas de negocio de sesiones
 
@@ -174,8 +174,15 @@ La fecha de fin y el monto se calculan a partir del plan; un cliente no puede te
 
 ## 6. Pruebas
 
-- **PHPUnit** (`Business/tests/Validators`): 7 clases y 79 pruebas sobre los validadores de la capa de Negocio (Entrenador, Cliente, Administrador, Plan, Membresía, Sesión y Contraseña), con `setUp`, `DataProvider` y un caso válido base, igual que en CitasMedicas. Ejecutar: `docker exec web_negocio vendor/bin/phpunit --testdox`.
-- Pruebas de integración manuales de la API por rol (permisos 401/403, reglas 409/422, CRUD completo).
+- **PHPUnit — Back-end (`Business/tests`):** 11 clases y 90 casos de prueba automatizados sobre la capa de Negocio:
+  - `Validators/` (7 clases, 79 casos): Entrenador, Cliente, Administrador, Plan, Membresía, Sesión y Contraseña (con `setUp`, `DataProvider` y caso válido base).
+  - `Middleware/RoleMiddlewareTest.php` (4 pruebas): validación de token ausente/inválido (401), rol no permitido (403) y atributos de usuario (200).
+  - `Services/TokensTest.php` y `Services/DataServiceTest.php` (4 pruebas): generación/separación de firmas JWT de acceso y refresco, y cliente HTTP Guzzle (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`) con `MockHandler`.
+  - `Controllers/DocsTest.php` (3 pruebas): Swagger UI HTML, entrega de `openapi.yaml` y manejo 404.
+  - Ejecutar: `docker exec web_negocio vendor/bin/phpunit --testdox`.
+- **Vitest — Front-end Angular (`Presentation/src/**/*.spec.ts`):** 13 archivos y 56 pruebas unitarias sobre servicios (`AuthService`, `EntrenadorService`, `TokenService`, `CarneDispositivoService`), `authGuard`, `jwtInterceptor`, `refreshInterceptor` y componentes (`App`, `Home`, `Login`, `FrmLogin`, `AdminComponent`, `CarneDigital`).
+  - Ejecutar: `pnpm exec ng test --watch=false` (dentro de `Presentation/`).
+- Pruebas de integración manuales de la API por rol mediante Swagger UI (`/api/docs`) y cliente web/móvil (permisos 401/403, reglas 409/422, CRUD completo).
 
 ## 7. Reportes
 
@@ -197,3 +204,107 @@ La SPA se empaqueta para Android con **Capacitor 8** (`capacitor.config.ts`, `en
   - **Almacenamiento local nativo (`@capacitor/preferences`):** la fotografía del carné y el resumen de identificación del usuario (`nombre`, `rol`, `código` y fecha de sincronización) se guardan de forma persistente en `SharedPreferences` en Android (con respaldo automático en web), manteniendo el carné disponible entre usos de la app, complementando la persistencia de los tokens JWT (`TokenService`).
 - **Adaptación móvil:** la interfaz se adapta a pantallas pequeñas con `BreakpointObserver` (menú lateral superpuesto, columnas esenciales en tablas y tarjetas responsivas).
 - **Compilación y APK:** desde `Presentation/` se compila y sincroniza con `pnpm run build:android` y se abre en Android Studio con `pnpm run android` (o se genera el APK con `Presentation/android/gradlew assembleDebug`).
+
+---
+
+## 9. Manual de instalación y configuración con Docker
+
+### 9.1 Requisitos previos
+
+- **Docker Desktop** (en Windows, con soporte **WSL 2** habilitado) y Docker Compose v2 (`docker compose` o `docker-compose`).
+- **Git** para clonar el repositorio.
+- **Puertos locales disponibles:** `4200` (Front-end Web / Nginx), `9090` (API Negocio + Swagger UI), `8080` (API Datos) y `3307` (MySQL).
+- *(Solo para compilar/ejecutar la App Móvil)* Node.js 24, `pnpm` 12, **Android Studio** con Android SDK 36 y JDK 21 (incluido en Android Studio JBR).
+
+### 9.2 Descarga y archivos de configuración
+
+```bash
+git clone https://github.com/J3vila/GestionGimnasios.git
+cd GestionGimnasios
+```
+
+Los archivos de configuración para el entorno local ya vienen preparados en el repositorio:
+
+| Archivo | Propósito | Variables clave |
+|---|---|---|
+| `db_password.txt` | Docker secret con la contraseña de `root` en MySQL (compartido por `db` y `webdatos`). | Contraseña de desarrollo (`12345`). |
+| `Data/.env` | Conexión de la capa de Datos a MySQL (respaldo si no hay secret). | `DB_HOST=db`, `DB_USER=root`, `DB_NAME=gimnasio`, `APP_TZ=America/Costa_Rica`. |
+| `Business/.env` | Configuración de la capa de Negocio, JWT y reglas de negocio. | `KEY`, `KEY_REF`, `API_DATA=http://webdatos/api`, `JWT_TTL=3600`, `JWT_REF_TTL=604800`, `SESIONES_HORAS_MIN_CANCELACION=24`, `APP_TZ=America/Costa_Rica`. |
+| `docker-compose.yml` | Orquesta los 4 contenedores independientes (`db`, `webdatos`, `webnegocio`, `webpresentacion`), el `healthcheck` de MySQL y los volúmenes. | `BUSINESS_URL=http://webnegocio`, `DB_PASSWORD_FILE=/run/secrets/db_password`. |
+
+> **Nota:** si se cambia la contraseña en `db_password.txt` antes del primer arranque, tanto `base_datos` como `web_datos` tomarán automáticamente el nuevo valor a través del secret de Docker.
+
+### 9.3 Instalación y ejecución paso a paso
+
+1. **Construir e iniciar los 4 contenedores en segundo plano:**
+
+   ```bash
+   docker-compose up -d
+   # (equivalente en Docker Compose v2: docker compose up -d)
+   ```
+
+   En el primer arranque Docker construye las imágenes de `Data`, `Business` y `Presentation` (compilación Angular + Nginx) y MySQL ejecuta automáticamente `db_dump/scripts.sql` creando la base de datos `gimnasio`, las 9 tablas, sus llaves foráneas/índices únicos, los 11 procedimientos almacenados y los datos iniciales (seeders).
+
+2. **Verificar que todos los contenedores estén arriba y saludables:**
+
+   ```bash
+   docker compose ps
+   ```
+
+   Deben aparecer en estado `Up` (`healthy` en `base_datos`): `base_datos`, `web_datos`, `web_negocio` y `web_presentacion`.
+
+3. **Acceder a los servicios:**
+
+   | Servicio | URL |
+   |---|---|
+   | Plataforma Web Administrativa (Angular + Nginx) | <http://localhost:4200> |
+   | Documentación Interactiva API (Swagger UI) | <http://localhost:9090/api/docs> y <http://localhost:4200/api/docs> |
+   | Especificación OpenAPI 3 (YAML para Postman) | <http://localhost:9090/api/docs/openapi.yaml> |
+   | API REST de Negocio (pública) | <http://localhost:9090/api> |
+   | API REST de Datos (interna) | <http://localhost:8080/api> |
+
+### 9.4 Credenciales iniciales (seeders)
+
+| Rol | Usuario | Contraseña |
+|---|---|---|
+| Administrador | `admin` | `Admin123#` |
+| Entrenador | `entrenador1` / `entrenador2` | `Entrena123#` |
+| Cliente | `cliente01` / `cliente02` / `cliente03` | `Cliente123#` |
+
+### 9.5 Comandos de verificación, mantenimiento y solución de problemas
+
+- **Ejecutar pruebas unitarias del Back-end (PHPUnit):**
+  ```bash
+  docker exec web_negocio vendor/bin/phpunit --testdox
+  ```
+- **Ejecutar pruebas unitarias del Front-end (Vitest):**
+  ```bash
+  cd Presentation && pnpm exec ng test --watch=false
+  ```
+- **Ver logs de un contenedor específico:**
+  ```bash
+  docker compose logs -f webnegocio
+  ```
+- **Reconstruir contenedores tras cambios en dependencias o código del Front-end:**
+  ```bash
+  docker compose up -d --build
+  ```
+- **Detener el entorno:**
+  ```bash
+  docker compose down
+  ```
+- **Reinicializar la base de datos desde cero** (si se desea re-ejecutar `db_dump/scripts.sql`):
+  ```bash
+  docker compose down
+  # Borrar la carpeta local ./mysql (en PowerShell: Remove-Item -Recurse -Force mysql)
+  docker compose up -d
+  ```
+- **Error por puertos en uso:** verifique que no haya otro servicio local ocupando los puertos `4200`, `9090`, `8080` o `3307`, o ajuste el puerto izquierdo en `docker-compose.yml`.
+
+### 9.6 Configuración para despliegue en producción
+
+En `despliegue/sobrescribir/` se incluyen los archivos preparados para despliegue en servidor/nube (`docker-compose.prod.yml`, `Caddyfile` con HTTPS automático, redes internas aisladas `red_datos`/`red_negocio`/`red_presentacion`, `render.yaml` y `.env.prod.example`). Para usarlo se copia `.env.prod.example` a `.env.prod`, se definen claves seguras (`JWT_KEY`, `INTERNAL_KEY`, `DOMAIN`) y se levanta con:
+
+```bash
+docker compose --env-file .env.prod -f docker-compose.prod.yml up -d --build
+```

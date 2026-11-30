@@ -16,6 +16,9 @@ RUN apt update && apt install -y git
 
 RUN composer install
 
+COPY ./Data/public ./public
+COPY ./Data/src ./src
+
 RUN composer dump-autoload
 
 RUN sed -i 's/DocumentRoot.*$/DocumentRoot \/var\/www\/html\/public/' /etc/apache2/sites-enabled/000-default.conf
