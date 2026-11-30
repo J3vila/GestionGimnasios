@@ -1,11 +1,9 @@
-# ==========================================================================
-#  Gestión de Gimnasios - entorno con 4 contenedores independientes
-#    db               -> Base de datos relacional (MySQL)
-#    webdatos         -> API REST capa de Datos (Slim + Eloquent)
-#    webnegocio       -> API REST capa de Negocio (Slim + JWT + validaciones)
-#    webpresentacion  -> Cliente Front-end Web (Angular servido por Nginx)
-#  Levantar:  docker-compose up -d     (o docker compose up -d)
-# ==========================================================================
+# Gestión de Gimnasios: entorno con 4 contenedores
+#   db: base de datos MySQL
+#   webdatos: API REST capa de Datos (Slim + Eloquent)
+#   webnegocio: API REST capa de Negocio (Slim + JWT)
+#   webpresentacion: cliente web Angular servido por Nginx
+# Levantar con: docker compose up -d
 services:
   db:
     image: mysql:9.7

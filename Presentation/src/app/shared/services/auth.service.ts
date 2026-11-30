@@ -39,9 +39,7 @@ export class AuthService {
     // Siempre se usa setTimeout (aunque ms <= 0) para no hacer peticiones HTTP
     // mientras el servicio se construye (evita dependencia circular con los interceptores).
     const ms = Math.max(this.srvTokens.tokenTimeToExp() * 1000 - 1000, 0);
-    //console.log(`[auth] cierre programado en ${Math.round(ms / 1000)} s`); 
     this.timerExp = setTimeout(() => {
-      //console.log('[auth] temporizador disparado → loggout');
       this.loggout();
     }, ms);
   }
@@ -58,7 +56,7 @@ export class AuthService {
         })
       )
   }
-  public loggout() { //Cambio 18-11-2026
+  public loggout() {
     if (this.srvTokens.token) {
       this.http.delete(`${API_URL}/loggout/${this.userActual.id}`,{})
         .subscribe();
@@ -104,12 +102,10 @@ export class AuthService {
   public refreshSession() : any {
     if (!this.refrescando && this.isLoggedIn() && this.srvTokens.tokenTimeToExp() <= UMBRAL_REFRESCO_S) {
       this.refrescando = true;
-      //console.log('[auth] refrescando sesión');
       return this.http.patch<IToken>(`${API_URL}/refresh-session/${this.userActual.id}`,
         {tkRef: this.srvTokens.refreshToken})
         .pipe(
           tap((tokens) => {
-            //console.log(tokens);
             if (this.srvTokens.token) {   // si ya se cerró la sesión, ignorar la respuesta
               this.doLogin(tokens);
             }

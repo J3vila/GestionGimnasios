@@ -1,14 +1,8 @@
--- ==========================================================================
---  Gestión de Gimnasios - Script de base de datos (MySQL)
---  Tablas, llaves primarias/foráneas, procedimientos almacenados y datos
---  iniciales (seeders). Se ejecuta automáticamente la primera vez que se
---  levanta el contenedor "db" (docker-entrypoint-initdb.d).
--- ==========================================================================
+-- Gestión de Gimnasios - Script de base de datos MySQL
+-- Tablas, llaves, procedimientos almacenados y datos iniciales.
 SET NAMES utf8mb4;
 
--- --------------------------------------------------------------------------
 -- Tablas del Sistema
--- --------------------------------------------------------------------------
 CREATE TABLE roles (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(50) NOT NULL UNIQUE
@@ -99,9 +93,7 @@ CREATE TABLE sesiones (
     UNIQUE KEY uq_sesion_cliente_horario (cliente_id, fecha_hora, slot_activo)
 );
 
--- --------------------------------------------------------------------------
 -- Procedimientos almacenados
--- --------------------------------------------------------------------------
 DELIMITER //
 
 -- Reservar sesión con validación de horario
@@ -226,9 +218,7 @@ BEGIN
     WHERE estado = 'Activa' AND fecha_fin < CURDATE();
 END //
 
--- --------------------------------------------------------------------------
 -- Procedimientos de reportes y dashboard
--- --------------------------------------------------------------------------
 
 -- Métricas generales del dashboard
 CREATE PROCEDURE sp_dashboard_metricas()
@@ -307,9 +297,7 @@ END //
 
 DELIMITER ;
 
--- --------------------------------------------------------------------------
 -- Datos iniciales (seeders)
--- --------------------------------------------------------------------------
 use gimnasio;
 
 insert into roles (nombre) values ('Administrador');
