@@ -1,5 +1,5 @@
 # ==========================================================================
-#  Citas Médicas - despliegue de PRODUCCIÓN en una VM (Oracle Cloud, GCP, ...)
+#  Gestión de Gimnasios - despliegue de PRODUCCIÓN en una VM (Oracle Cloud, GCP, ...)
 #
 #  Uso:
 #    cp .env.prod.example .env.prod      # y editar los valores
