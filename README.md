@@ -59,9 +59,11 @@ docker exec web_negocio vendor/bin/phpunit --testdox
 
 ### App móvil (Android)
 
-1. En `Presentation/src/environments/environment.android.ts` poner la IP de la PC en la red Wi-Fi (el teléfono y la PC deben estar en la misma red). En el emulador se usa `http://10.0.2.2:9090/api`.
-2. Compilar y sincronizar: `pnpm run build:android` (dentro de `Presentation/`).
-3. Abrir `Presentation/android` en Android Studio o compilar con `gradlew assembleDebug` e instalar el APK (`adb install`).
+Incluye **Mi Carné Digital** con integración de hardware nativo mediante **Capacitor 8**: cámara/galería (`@capacitor/camera`) y almacenamiento local persistente (`@capacitor/preferences`).
+
+1. En `Presentation/src/environments/environment.android.ts` poner la IP de la PC en la red Wi-Fi (el teléfono y la PC deben estar en la misma red). En el emulador de Android Studio se usa `http://10.0.2.2:9090/api`.
+2. Compilar y sincronizar los plugins de Capacitor: `pnpm run build:android` (dentro de `Presentation/`).
+3. Abrir `Presentation/android` en Android Studio (`pnpm run android`) o compilar el APK con `.\android\gradlew.bat -p android assembleDebug` (genera `Presentation/android/app/build/outputs/apk/debug/app-debug.apk`).
 
 ## Documentación
 

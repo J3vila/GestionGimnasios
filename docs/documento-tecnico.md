@@ -190,4 +190,10 @@ El dashboard de Inicio muestra además seis indicadores (clientes, entrenadores,
 
 ## 8. Aplicación móvil
 
-La SPA se empaqueta para Android con **Capacitor** (`capacitor.config.ts`, `environment.android.ts`). Comparte los servicios, el guard y los interceptores de la web y consume la misma API de Negocio por HTTP con JWT. **Uso de hardware:** almacenamiento local del dispositivo, donde se guardan el token de acceso y el de refresco (`TokenService`), lo que mantiene la sesión abierta entre usos de la app. La interfaz se adapta a la pantalla del teléfono con `BreakpointObserver` (menú lateral superpuesto y columnas esenciales en las tablas).
+La SPA se empaqueta para Android con **Capacitor 8** (`capacitor.config.ts`, `environment.android.ts`). Comparte los servicios, el guard y los interceptores de la web y consume la misma API de Negocio por HTTP con JWT.
+
+- **Uso de hardware nativo:**
+  - **Cámara (`@capacitor/camera`):** desde la tarjeta **Mi Carné Digital** en Inicio (`CarneDigital` + `CarneDispositivoService`), cualquier usuario (Cliente, Entrenador o Administrador) puede tomar una fotografía con la cámara del dispositivo o seleccionarla de la galería para su carné del gimnasio. Se declaran `android.permission.CAMERA` y `android.hardware.camera` en `AndroidManifest.xml`.
+  - **Almacenamiento local nativo (`@capacitor/preferences`):** la fotografía del carné y el resumen de identificación del usuario (`nombre`, `rol`, `código` y fecha de sincronización) se guardan de forma persistente en `SharedPreferences` en Android (con respaldo automático en web), manteniendo el carné disponible entre usos de la app, complementando la persistencia de los tokens JWT (`TokenService`).
+- **Adaptación móvil:** la interfaz se adapta a pantallas pequeñas con `BreakpointObserver` (menú lateral superpuesto, columnas esenciales en tablas y tarjetas responsivas).
+- **Compilación y APK:** desde `Presentation/` se compila y sincroniza con `pnpm run build:android` y se abre en Android Studio con `pnpm run android` (o se genera el APK con `Presentation/android/gradlew assembleDebug`).

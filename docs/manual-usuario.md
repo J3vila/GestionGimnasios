@@ -3,7 +3,7 @@
 Guía ilustrada para usar la plataforma web y la aplicación móvil. La aplicación tiene tres roles: **Administrador**, **Entrenador** y **Cliente**. Cada uno ve solo las opciones que le corresponden.
 
 **Dirección web:** <http://localhost:4200> (con los contenedores levantados con `docker-compose up -d`).
-**App móvil:** instalar `entregables/GestionGimnasio.apk` en el teléfono Android (misma red Wi-Fi que el servidor).
+**App móvil:** compilar e instalar el APK desde Android Studio (`Presentation/android`, ver sección *App móvil*) o instalar el APK generado (`app-debug.apk` / `GestionGimnasio.apk`) en el teléfono Android o emulador.
 
 ---
 
@@ -114,9 +114,22 @@ Ejemplo de PDF exportado: `docs/img/ejemplo-reporte-entrenadores.pdf`.
 ![Sesiones del cliente](img/cliente01-sesion.png)
 ![Membresías del cliente](img/cliente01-membresia.png)
 
-### App móvil
+### App móvil y Carné Digital (Cámara + Almacenamiento local)
 
-La app Android tiene las mismas pantallas, adaptadas al tamaño del teléfono. La sesión queda guardada en el almacenamiento local del dispositivo, así que no hay que iniciar sesión cada vez que se abre la app.
+La app Android ofrece las mismas pantallas adaptadas al tamaño del teléfono. Además, en la pantalla **Inicio** todos los roles cuentan con la tarjeta **Mi Carné Digital**:
+
+1. Presione **Tomar foto** para abrir la cámara del dispositivo (o **Galería** para elegir una foto existente).
+2. La fotografía y los datos del carné (nombre, rol y código `GYM-...`) se guardan en el **almacenamiento local nativo** del dispositivo (`@capacitor/preferences`), por lo que siguen disponibles al cerrar y volver a abrir la aplicación.
+3. Si desea remover la fotografía guardada localmente, presione **Quitar** y confirme.
+4. La sesión JWT también permanece guardada en el dispositivo para no iniciar sesión en cada apertura.
+
+Para generar o instalar el APK desde el repositorio:
+
+```bash
+cd Presentation
+pnpm run build:android
+pnpm run android        # abre Android Studio para ejecutar en emulador o generar Build > Build APK(s)
+```
 
 | Mis sesiones | Después de cancelar |
 |---|---|
