@@ -4,6 +4,7 @@
 //  - Dispositivo físico: usar la IP de la PC en la red local (ej. 192.168.1.50)
 //    y que ambos estén en la misma red Wi-Fi.
 export const environment = {
-    // IP de la PC en la red Wi-Fi (cambiarla si la red cambia). Emulador: 'http://10.0.2.2:9090/api'
-    servidor: 'http://192.168.0.12:9090/api'
+    // Emulador de Android Studio: 10.0.2.2 apunta al localhost de la PC (igual que en CitasMedicas).
+    // Dispositivo físico: cambiar por la IP Wi-Fi de la PC (ej. 'http://192.168.0.12:9090/api').
+    servidor: 'http://10.0.2.2:9090/api'
 };
