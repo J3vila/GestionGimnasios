@@ -28,8 +28,7 @@ type MenuItem = {
   imports: [RouterOutlet, RouterModule,
     MatToolbarModule, MatMenuModule, MatSidenavModule, MatCheckboxModule, 
     MatFormFieldModule, MatIconModule, MatDividerModule, MatListModule,
-    MatTableModule, MatTooltipModule, //LoadingCompmonent
-
+    MatTableModule, MatTooltipModule,
   ],
   templateUrl: './app.html',
   styleUrl: './app.css'
@@ -60,7 +59,4 @@ export class App {
   loggout(){
     this.authService.loggout();
   }
-/*   logeado() : boolean {
-    return this.authService.isLoggedIn(); //ponerlo directo en el html
-  } */
 }

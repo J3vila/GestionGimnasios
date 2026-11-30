@@ -1,6 +1,6 @@
 import { RootFieldContext, SchemaPath, validate } from '@angular/forms/signals';
 
-// Valida un campo de texto contra una expresión regular (mismo helper de frm-medico)
+// Valida un campo de texto contra una expresión regular
 export function matchesPattern(
   field: SchemaPath<string>,
   pattern: RegExp,
