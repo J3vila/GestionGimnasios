@@ -1,0 +1,90 @@
+<section class="bg-white rounded-lg shadow overflow-hidden" aria-labelledby="titulo-carne">
+  <div class="bg-blue-700 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-2">
+      <mat-icon aria-hidden="true">badge</mat-icon>
+      <h2 id="titulo-carne" class="text-lg font-bold m-0">Mi Carné Digital</h2>
+    </div>
+    @if (codigoMostrado()) {
+      <span class="text-xs font-mono bg-blue-900/70 px-2.5 py-1 rounded-full">{{ codigoMostrado() }}</span>
+    }
+  </div>
+
+  <div class="p-4 flex flex-col sm:flex-row items-center sm:items-start gap-4">
+    <div class="shrink-0">
+      @if (foto()) {
+        <img
+          [src]="foto()"
+          [alt]="'Fotografía de carné de ' + nombreMostrado()"
+          class="w-24 h-24 rounded-full object-cover border-4 border-blue-600 shadow-sm"
+        />
+      } @else {
+        <div
+          class="w-24 h-24 rounded-full bg-gray-100 border-2 border-dashed border-gray-300 flex items-center justify-center text-gray-500"
+          aria-label="Sin fotografía de carné"
+        >
+          <mat-icon class="scale-150" aria-hidden="true">person</mat-icon>
+        </div>
+      }
+    </div>
+
+    <div class="flex-1 text-center sm:text-left grid gap-1">
+      <p class="text-lg font-bold text-gray-900 m-0">{{ nombreMostrado() }}</p>
+      <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 text-sm text-gray-600">
+        <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-medium">{{ rolMostrado() }}</span>
+        @if (usernameMostrado()) {
+          <span>&#64;{{ usernameMostrado() }}</span>
+        }
+      </div>
+
+      <p class="text-xs text-gray-500 flex items-center justify-center sm:justify-start gap-1 mt-1 mb-0">
+        <mat-icon class="text-base! w-4! h-4!" aria-hidden="true">smartphone</mat-icon>
+        <span>{{ origenAlmacenamiento() }}</span>
+      </p>
+
+      @if (resumenLocal()?.actualizadaEn) {
+        <p class="text-xs text-gray-400 m-0">Última sincronización: {{ resumenLocal()?.actualizadaEn }}</p>
+      }
+
+      <div class="flex flex-wrap justify-center sm:justify-start gap-2 mt-3">
+        <button
+          mat-flat-button
+          type="button"
+          (click)="capturar('camara')"
+          [disabled]="procesando() || !usuarioId()"
+          aria-label="Tomar foto para el carné con la cámara"
+        >
+          <mat-icon>photo_camera</mat-icon>
+          Tomar foto
+        </button>
+
+        <button
+          mat-stroked-button
+          type="button"
+          (click)="capturar('galeria')"
+          [disabled]="procesando() || !usuarioId()"
+          aria-label="Elegir foto para el carné desde la galería"
+        >
+          <mat-icon>photo_library</mat-icon>
+          Galería
+        </button>
+
+        @if (foto()) {
+          <button
+            mat-stroked-button
+            type="button"
+            (click)="quitarFoto()"
+            [disabled]="procesando()"
+            aria-label="Quitar foto del carné"
+          >
+            <mat-icon>delete</mat-icon>
+            Quitar
+          </button>
+        }
+      </div>
+
+      @if (aviso()) {
+        <p role="status" class="text-xs text-emerald-700 font-medium mt-2 mb-0">{{ aviso() }}</p>
+      }
+    </div>
+  </div>
+</section>
