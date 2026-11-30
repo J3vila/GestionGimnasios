@@ -130,10 +130,11 @@ erDiagram
 
 ## 5. Diseño de la API
 
-La especificación completa está en **`docs/openapi.yaml`** (OpenAPI 3, Swagger). Resumen:
+La especificación completa está en **`docs/openapi.yaml`** (OpenAPI 3) y se sirve integrada con **Swagger UI** desde la capa de Negocio en `GET /api/docs` (y el archivo YAML en `GET /api/docs/openapi.yaml`, accesible tanto en `http://localhost:9090/api/docs` como vía Nginx en `http://localhost:4200/api/docs`). Resumen:
 
 | Recurso | Endpoints |
 |---|---|
+| Documentación (Swagger) | `GET /docs`, `GET /docs/openapi.yaml` |
 | Autenticación | `POST /auth/login`, `PATCH /auth/refresh-session/{id}`, `DELETE /auth/loggout/{id}` |
 | Usuarios | `GET /usuarios/perfil`, `PATCH /usuarios/password`, `PATCH /usuarios/reset-password/{id}` |
 | Entrenadores, Clientes, Administrativos, Planes | `GET [/{id}]`, `GET /filter/{offset}/{limit}`, `POST`, `PUT /{id}`, `DELETE /{id}` |

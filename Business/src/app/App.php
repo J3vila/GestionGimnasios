@@ -35,13 +35,17 @@ require_once "routes.php";
 $app->add(new JwtAuthentication(
 	new Options(isSecure: false),
 	new FirebaseDecoder(new Secret($_ENV['KEY'], 'HS256')),
-	[new RequestPathRule(
-        ['/'], 
-        ['/api/auth'])]
+	[
+		new RequestPathRule(
+			['/'],
+			['/api/auth', '/api/docs']
+		)
+	]
 ));
 
 $errorMiddleware = $app->addErrorMiddleware(true, true, true);
-$errorMiddleware->setErrorHandler(AuthorizationException::class,
+$errorMiddleware->setErrorHandler(
+	AuthorizationException::class,
 	function ($request, AuthorizationException $exception, bool $displayErrorDetails) use ($app) {
 		$response = $app->getResponseFactory()->createResponse(401);
 		$response->getBody()->write(json_encode([
@@ -57,10 +61,11 @@ $app->add(function (Request $request, RequestHandlerInterface $handler) use ($ap
 	//  - http://localhost:4200 -> ng serve (web)
 	//  - http://localhost      -> WebView de Capacitor en Android (androidScheme: 'http')
 	//  - https://localhost / capacitor://localhost -> esquemas por defecto de Capacitor (Android / iOS)
-	$allowedOrigins = array_map('trim', explode(',',
+	$allowedOrigins = array_map('trim', explode(
+		',',
 		$_ENV['CORS_ALLOWED_ORIGINS']
-			?? $_ENV['CORS_ALLOWED_ORIGIN']
-			?? 'http://localhost:4200,http://localhost:4300,http://localhost,https://localhost,capacitor://localhost'
+		?? $_ENV['CORS_ALLOWED_ORIGIN']
+		?? 'http://localhost:4200,http://localhost:4300,http://localhost,https://localhost,capacitor://localhost'
 	));
 	$isAllowed = $origin !== '' && in_array($origin, $allowedOrigins, true);
 

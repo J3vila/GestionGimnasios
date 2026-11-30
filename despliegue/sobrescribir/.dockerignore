@@ -5,6 +5,8 @@
 mysql
 db_dump
 despliegue
+docs/*
+!docs/openapi.yaml
 Presentation
 Presentationxx
 **/vendor

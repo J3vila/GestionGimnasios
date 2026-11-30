@@ -41,6 +41,7 @@ services:
       - ./Business/public:/var/www/html/public
       - ./Business/src:/var/www/html/src
       - ./Business/tests:/var/www/html/tests
+      - ./docs/openapi.yaml:/var/www/html/docs/openapi.yaml:ro
     build:
       context: .
       dockerfile: ./Business/Dockerfile

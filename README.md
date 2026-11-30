@@ -29,6 +29,7 @@ La primera vez se construyen las imágenes y MySQL ejecuta `db_dump/scripts.sql`
 
 - Plataforma web: <http://localhost:4200>
 - API de Negocio: <http://localhost:9090/api>
+- Documentación interactiva (Swagger UI): <http://localhost:9090/api/docs> (también en <http://localhost:4200/api/docs>)
 - API de Datos (solo la usa Negocio): <http://localhost:8080/api>
 
 > Para reinicializar la base de datos desde cero: `docker compose down`, borrar la carpeta `mysql/` y volver a ejecutar `docker compose up -d`.
@@ -56,7 +57,7 @@ docker exec web_negocio vendor/bin/phpunit --testdox
 ## Documentación
 
 - `docs/documento-tecnico.md`: introducción, arquitectura, diagrama de componentes, modelo E-R, diseño de la API y reglas de negocio.
-- `docs/openapi.yaml`: especificación OpenAPI 3 (Swagger) de la API; se puede abrir en <https://editor.swagger.io> o importar en Postman.
+- `docs/openapi.yaml`: especificación OpenAPI 3 (Swagger) de la API, servida de forma interactiva en `/api/docs` (y descargable en `/api/docs/openapi.yaml` para importar en Postman).
 - `docs/manual-usuario.md`: guía de uso por rol.
 
 ## Estructura
