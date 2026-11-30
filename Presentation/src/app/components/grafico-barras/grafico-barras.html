@@ -1,0 +1,19 @@
+<figure class="w-full" role="img" [attr.aria-label]="titulo() + '. ' + descripcion()">
+  @if (titulo()) {
+    <figcaption class="font-bold text-center mb-3">{{ titulo() }}</figcaption>
+  }
+  @if (filas().length === 0) {
+    <p class="text-center text-gray-500">Sin datos para mostrar.</p>
+  }
+  <div class="flex flex-col gap-2">
+    @for (fila of filas(); track fila.etiqueta) {
+      <div class="grid grid-cols-[minmax(6rem,10rem)_1fr_auto] items-center gap-2 text-sm">
+        <span class="truncate" [title]="fila.etiqueta">{{ fila.etiqueta }}</span>
+        <div class="h-5 bg-gray-200 rounded">
+          <div class="h-5 rounded {{ fila.color }}" [style.width.%]="fila.porcentaje"></div>
+        </div>
+        <span class="font-medium text-right min-w-16">{{ formato()(fila.valor) }}</span>
+      </div>
+    }
+  </div>
+</figure>

@@ -1,0 +1,58 @@
+<h2 mat-dialog-title class="py-5! text-center font-bold!">{{ titulo }}</h2>
+<mat-divider class="border-2"></mat-divider>
+
+<mat-dialog-content>
+  <form id="frmMembresia" [formRoot]="frmMembresia" class="grid gap-4 py-2">
+    <mat-form-field appearance="outline">
+      <mat-label>Cliente</mat-label>
+      <select matNativeControl [formField]="frmMembresia.cliente_id">
+        <option value="">Seleccione un cliente</option>
+        @for (cliente of clientes(); track cliente.id) {
+          <option [value]="cliente.id">{{ cliente.nombre_completo }} ({{ cliente.cedula }})</option>
+        }
+      </select>
+      @if (frmMembresia.cliente_id().touched() && frmMembresia.cliente_id().invalid()) {
+        @for(error of frmMembresia.cliente_id().errors(); track error.kind) {
+          <mat-error>{{ error.message }}</mat-error>
+        }
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Plan</mat-label>
+      <select matNativeControl [formField]="frmMembresia.plan_id">
+        <option value="">Seleccione un plan</option>
+        @for (plan of planes(); track plan.id) {
+          <option [value]="plan.id">{{ plan.nombre }} - {{ plan.duracion_dias }} días - {{ colones(plan.precio) }}</option>
+        }
+      </select>
+      @if (frmMembresia.plan_id().touched() && frmMembresia.plan_id().invalid()) {
+        @for(error of frmMembresia.plan_id().errors(); track error.kind) {
+          <mat-error>{{ error.message }}</mat-error>
+        }
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Fecha de inicio</mat-label>
+      <input matInput type="date" [formField]="frmMembresia.fecha_inicio" />
+      @if (frmMembresia.fecha_inicio().touched() && frmMembresia.fecha_inicio().invalid()) {
+        @for(error of frmMembresia.fecha_inicio().errors(); track error.kind) {
+          <mat-error>{{ error.message }}</mat-error>
+        }
+      }
+    </mat-form-field>
+
+    @if (resumen(); as r) {
+      <p class="bg-blue-50 border border-blue-200 rounded p-2 text-sm" role="status">
+        Vence el <strong>{{ r.fin }}</strong> · Monto a pagar: <strong>{{ r.monto }}</strong>
+      </p>
+    }
+  </form>
+</mat-dialog-content>
+
+<mat-divider class="border-2"></mat-divider>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" [mat-dialog-close]="false">Cancelar</button>
+  <button mat-flat-button color="primary" type="submit" form="frmMembresia" [disabled]="frmMembresia().invalid()">Guardar</button>
+</mat-dialog-actions>

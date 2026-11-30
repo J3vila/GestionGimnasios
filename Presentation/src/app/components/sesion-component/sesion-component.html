@@ -1,0 +1,147 @@
+<mat-card class="bg-black" appearance="outlined">
+<div class="p-3 sm:p-6 bg-white border-4 border-gray-200 rounded-lg shadow-sm">
+  <mat-card-header class="bg-gray-200 h-13 justify-center">
+    <h1><mat-card-title class="font-extrabold! text-[1.5rem]!">{{ esAdmin() ? 'Sesiones de Entrenamiento' : 'Mis Sesiones' }}</mat-card-title></h1>
+  </mat-card-header>
+  <mat-card-content class="relative overflow-x-auto shadow-sm sm:rounded-lg">
+    @if (esAdmin()) {
+      <mat-expansion-panel [expanded]="panelFilterState()" hideToggle (opened)="panelFilterState.set(true)"
+        (closed)="panelFilterState.set(false); onFilterClose();" class="mb-2! mt-2!">
+        <mat-expansion-panel-header>
+          <mat-panel-title> Filtrar - Click para {{panelFilterState() ? 'cerrar' : 'abrir'}} </mat-panel-title>
+        </mat-expansion-panel-header>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+          <mat-form-field>
+            <mat-label>Estado</mat-label>
+            <select matNativeControl [formField]="frmFilter.estado" (change)="onFilterChange();">
+              <option value="">Todos</option>
+              @for (estado of estados; track estado) {
+                <option [value]="estado">{{ estado }}</option>
+              }
+            </select>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Cliente</mat-label>
+            <input matInput [formField]="frmFilter.cliente" (input)="onFilterChange();">
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Entrenador</mat-label>
+            <input matInput [formField]="frmFilter.entrenador" (input)="onFilterChange();">
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Desde</mat-label>
+            <input matInput type="date" [formField]="frmFilter.desde" (change)="onFilterChange();">
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Hasta</mat-label>
+            <input matInput type="date" [formField]="frmFilter.hasta" (change)="onFilterChange();">
+          </mat-form-field>
+        </div>
+      </mat-expansion-panel>
+    }
+    @if (esCliente()) {
+      <p class="text-sm text-gray-600 my-2">Puede cancelar sus sesiones programadas con la anticipación mínima definida por el gimnasio.</p>
+    }
+
+    <table mat-table [dataSource]="dataSource()" class="mat-shadow-2" aria-label="Listado de sesiones">
+
+      <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef> Id </th>
+        <td mat-cell *matCellDef="let s"> {{s.id}} </td>
+      </ng-container>
+
+      <ng-container matColumnDef="fecha_hora">
+        <th mat-header-cell *matHeaderCellDef> Fecha y hora </th>
+        <td mat-cell *matCellDef="let s"> {{s.fecha_hora}} </td>
+      </ng-container>
+
+      <ng-container matColumnDef="cliente">
+        <th mat-header-cell *matHeaderCellDef> Cliente </th>
+        <td mat-cell *matCellDef="let s"> {{s.cliente}} </td>
+      </ng-container>
+
+      <ng-container matColumnDef="entrenador">
+        <th mat-header-cell *matHeaderCellDef> Entrenador </th>
+        <td mat-cell *matCellDef="let s"> {{s.entrenador}} </td>
+      </ng-container>
+
+      <ng-container matColumnDef="especialidad">
+        <th mat-header-cell *matHeaderCellDef> Especialidad </th>
+        <td mat-cell *matCellDef="let s"> {{s.especialidad}} </td>
+      </ng-container>
+
+      <ng-container matColumnDef="estado">
+        <th mat-header-cell *matHeaderCellDef> Estado </th>
+        <td mat-cell *matCellDef="let s">
+          <span class="px-2 py-0.5 rounded text-xs font-bold {{ claseEstado(s.estado) }}">{{s.estado}}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="objetivo">
+        <th mat-header-cell *matHeaderCellDef> Objetivo </th>
+        <td mat-cell *matCellDef="let s" class="max-w-60 truncate" [title]="s.objetivo ?? ''"> {{s.objetivo}} </td>
+      </ng-container>
+
+      <ng-container matColumnDef="botonera">
+        <th mat-header-cell *matHeaderCellDef style="text-align: center;">
+          @if (esAdmin()) {
+            <button (click)="onCreate();" aria-label="Reservar sesión" matTooltip="Reservar sesión"
+              class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-10 py-0.5 focus:outline-none cursor-pointer">
+              <mat-icon class="font-bold!">add</mat-icon>
+            </button>
+          }
+        </th>
+        <td mat-cell *matCellDef="let element">
+          <div class="flex gap-1 justify-center">
+            @if (element.estado === 'Programada') {
+              @if (esAdmin()) {
+                <button (click)="onEdit(element);" aria-label="Reprogramar" matTooltip="Reprogramar"
+                  class="flex content-center items-center focus:outline-none text-white bg-yellow-400 hover:bg-yellow-500 focus:ring-4 focus:ring-yellow-300 font-medium rounded-lg text-sm px-2 py-1 cursor-pointer">
+                  <mat-icon>edit</mat-icon></button>
+              }
+              @if ((esAdmin() || esEntrenador()) && yaOcurrio(element)) {
+                <button (click)="onComplete(element);" aria-label="Marcar como completada" matTooltip="Marcar como completada"
+                  class="flex content-center items-center focus:outline-none text-white bg-green-700 hover:bg-green-800 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-2 py-1 cursor-pointer"><mat-icon>task_alt</mat-icon></button>
+              }
+              @if (esAdmin() || esCliente()) {
+                <button (click)="onCancel(element);" aria-label="Cancelar sesión" matTooltip="Cancelar sesión"
+                  class="flex content-center items-center focus:outline-none text-white bg-orange-600 hover:bg-orange-700 focus:ring-4 focus:ring-orange-300 font-medium rounded-lg text-sm px-2 py-1 cursor-pointer"><mat-icon>event_busy</mat-icon></button>
+              }
+            }
+            @if (element.estado === 'Cancelada' && esAdmin()) {
+              <button (click)="onDelete(element);" aria-label="Eliminar" matTooltip="Eliminar"
+                class="flex content-center items-center focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-2 py-1 cursor-pointer"><mat-icon>delete</mat-icon></button>
+            }
+          </div>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns()"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns();"></tr>
+    </table>
+
+    @if (esAdmin()) {
+      <mat-paginator
+        [length]="totalSesiones()"
+        [pageIndex]="pageIndex()"
+        [pageSize]="pageSize()"
+        [pageSizeOptions]="opcionesPagina"
+        (page)="onPage($event)"
+        showFirstLastButtons
+        aria-label="Seleccionar página de sesiones">
+      </mat-paginator>
+    }
+
+  </mat-card-content>
+</div>
+  <mat-card-footer class="flex flex-wrap justify-end gap-2 p-3">
+    @if (esAdmin()) {
+      <button matFab extended (click)="toggleFilterPanel()">
+        {{ panelFilterState() ? 'Ocultar filtro' : 'Filtrar' }}
+        <mat-icon>filter_list</mat-icon></button>
+    }
+    <button matFab extended (click)="onPrint()">Imprimir <mat-icon>print</mat-icon></button>
+  </mat-card-footer>
+</mat-card>
+
+@if (dataSource().length === 0) { <p role="status">No hay sesiones para mostrar.</p> }

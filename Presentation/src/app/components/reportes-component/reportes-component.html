@@ -1,0 +1,147 @@
+<mat-card class="bg-black" appearance="outlined">
+<div class="p-3 sm:p-6 bg-white border-4 border-gray-200 rounded-lg shadow-sm">
+  <mat-card-header class="bg-gray-200 h-13 justify-center">
+    <h1><mat-card-title class="font-extrabold! text-[1.5rem]!">Reportes</mat-card-title></h1>
+  </mat-card-header>
+  <mat-card-content>
+    <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start" class="mt-2">
+
+      <!-- Reporte 1 -->
+      <mat-tab label="Ingresos mensuales">
+        <section class="py-4 grid gap-4" aria-labelledby="titulo-r1">
+          <h2 id="titulo-r1" class="text-lg font-bold">Ingresos por membresías en el año</h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <mat-form-field class="w-40">
+              <mat-label>Año</mat-label>
+              <input matInput type="number" [formField]="frmFiltro.anio">
+            </mat-form-field>
+            <button mat-flat-button (click)="consultarIngresos()"><mat-icon>search</mat-icon> Consultar</button>
+            <button mat-stroked-button (click)="exportarIngresos()" [disabled]="ingresos().length === 0">
+              <mat-icon>picture_as_pdf</mat-icon> Exportar PDF</button>
+          </div>
+          <div class="grid gap-6 lg:grid-cols-2">
+            <app-grafico-barras titulo="Ingresos por mes" [barras]="barrasIngresos()" [formato]="formatoColones" />
+            <table mat-table [dataSource]="ingresos()" class="mat-shadow-2" aria-label="Ingresos por mes">
+              <ng-container matColumnDef="mes">
+                <th mat-header-cell *matHeaderCellDef> Mes </th>
+                <td mat-cell *matCellDef="let f"> {{ meses[f.mes - 1] }} </td>
+              </ng-container>
+              <ng-container matColumnDef="cantidad">
+                <th mat-header-cell *matHeaderCellDef> Membresías </th>
+                <td mat-cell *matCellDef="let f"> {{ f.cantidad }} </td>
+              </ng-container>
+              <ng-container matColumnDef="total">
+                <th mat-header-cell *matHeaderCellDef> Ingresos </th>
+                <td mat-cell *matCellDef="let f"> {{ colones(f.total) }} </td>
+              </ng-container>
+              <tr mat-header-row *matHeaderRowDef="['mes', 'cantidad', 'total']"></tr>
+              <tr mat-row *matRowDef="let row; columns: ['mes', 'cantidad', 'total'];"></tr>
+            </table>
+          </div>
+          <p class="font-bold text-right">Total del año: {{ colones(totalIngresos()) }}</p>
+        </section>
+      </mat-tab>
+
+      <!-- Filtro de rango compartido por los reportes 2, 3 y 4 -->
+      <mat-tab label="Membresías por plan">
+        <section class="py-4 grid gap-4" aria-labelledby="titulo-r2">
+          <h2 id="titulo-r2" class="text-lg font-bold">Membresías vendidas por plan</h2>
+          <ng-container *ngTemplateOutlet="filtroRango; context: { exportar: 'plan', vacio: porPlan().length === 0 }"></ng-container>
+          <div class="grid gap-6 lg:grid-cols-2">
+            <app-grafico-barras titulo="Membresías por plan" [barras]="barrasPlan()" />
+            <table mat-table [dataSource]="porPlan()" class="mat-shadow-2" aria-label="Membresías por plan">
+              <ng-container matColumnDef="plan">
+                <th mat-header-cell *matHeaderCellDef> Plan </th>
+                <td mat-cell *matCellDef="let f"> {{ f.plan }} </td>
+              </ng-container>
+              <ng-container matColumnDef="cantidad">
+                <th mat-header-cell *matHeaderCellDef> Membresías </th>
+                <td mat-cell *matCellDef="let f"> {{ f.cantidad }} </td>
+              </ng-container>
+              <ng-container matColumnDef="total">
+                <th mat-header-cell *matHeaderCellDef> Ingresos </th>
+                <td mat-cell *matCellDef="let f"> {{ colones(f.total) }} </td>
+              </ng-container>
+              <tr mat-header-row *matHeaderRowDef="['plan', 'cantidad', 'total']"></tr>
+              <tr mat-row *matRowDef="let row; columns: ['plan', 'cantidad', 'total'];"></tr>
+            </table>
+          </div>
+        </section>
+      </mat-tab>
+
+      <mat-tab label="Sesiones por entrenador">
+        <section class="py-4 grid gap-4" aria-labelledby="titulo-r3">
+          <h2 id="titulo-r3" class="text-lg font-bold">Productividad de los entrenadores</h2>
+          <ng-container *ngTemplateOutlet="filtroRango; context: { exportar: 'entrenador', vacio: porEntrenador().length === 0 }"></ng-container>
+          <div class="grid gap-6 lg:grid-cols-2">
+            <app-grafico-barras titulo="Sesiones por entrenador" [barras]="barrasEntrenador()" />
+            <table mat-table [dataSource]="porEntrenador()" class="mat-shadow-2" aria-label="Sesiones por entrenador">
+              <ng-container matColumnDef="entrenador">
+                <th mat-header-cell *matHeaderCellDef> Entrenador </th>
+                <td mat-cell *matCellDef="let f"> {{ f.entrenador }} </td>
+              </ng-container>
+              <ng-container matColumnDef="programadas">
+                <th mat-header-cell *matHeaderCellDef> Programadas </th>
+                <td mat-cell *matCellDef="let f"> {{ f.programadas }} </td>
+              </ng-container>
+              <ng-container matColumnDef="completadas">
+                <th mat-header-cell *matHeaderCellDef> Completadas </th>
+                <td mat-cell *matCellDef="let f"> {{ f.completadas }} </td>
+              </ng-container>
+              <ng-container matColumnDef="canceladas">
+                <th mat-header-cell *matHeaderCellDef> Canceladas </th>
+                <td mat-cell *matCellDef="let f"> {{ f.canceladas }} </td>
+              </ng-container>
+              <ng-container matColumnDef="total">
+                <th mat-header-cell *matHeaderCellDef> Total </th>
+                <td mat-cell *matCellDef="let f"> {{ f.total }} </td>
+              </ng-container>
+              <tr mat-header-row *matHeaderRowDef="['entrenador', 'programadas', 'completadas', 'canceladas', 'total']"></tr>
+              <tr mat-row *matRowDef="let row; columns: ['entrenador', 'programadas', 'completadas', 'canceladas', 'total'];"></tr>
+            </table>
+          </div>
+        </section>
+      </mat-tab>
+
+      <mat-tab label="Sesiones por estado">
+        <section class="py-4 grid gap-4" aria-labelledby="titulo-r4">
+          <h2 id="titulo-r4" class="text-lg font-bold">Estado de las sesiones de entrenamiento</h2>
+          <ng-container *ngTemplateOutlet="filtroRango; context: { exportar: 'estado', vacio: porEstado().length === 0 }"></ng-container>
+          <div class="grid gap-6 lg:grid-cols-2">
+            <app-grafico-barras titulo="Sesiones por estado" [barras]="barrasEstado()" />
+            <table mat-table [dataSource]="porEstado()" class="mat-shadow-2" aria-label="Sesiones por estado">
+              <ng-container matColumnDef="estado">
+                <th mat-header-cell *matHeaderCellDef> Estado </th>
+                <td mat-cell *matCellDef="let f"> {{ f.estado }} </td>
+              </ng-container>
+              <ng-container matColumnDef="cantidad">
+                <th mat-header-cell *matHeaderCellDef> Sesiones </th>
+                <td mat-cell *matCellDef="let f"> {{ f.cantidad }} </td>
+              </ng-container>
+              <tr mat-header-row *matHeaderRowDef="['estado', 'cantidad']"></tr>
+              <tr mat-row *matRowDef="let row; columns: ['estado', 'cantidad'];"></tr>
+            </table>
+          </div>
+        </section>
+      </mat-tab>
+    </mat-tab-group>
+  </mat-card-content>
+</div>
+</mat-card>
+
+<ng-template #filtroRango let-exportar="exportar" let-vacio="vacio">
+  <div class="flex flex-wrap items-center gap-2">
+    <mat-form-field>
+      <mat-label>Desde</mat-label>
+      <input matInput type="date" [formField]="frmFiltro.desde">
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Hasta</mat-label>
+      <input matInput type="date" [formField]="frmFiltro.hasta">
+    </mat-form-field>
+    <button mat-flat-button (click)="consultarRango()"><mat-icon>search</mat-icon> Consultar</button>
+    <button mat-stroked-button [disabled]="vacio"
+      (click)="exportar === 'plan' ? exportarPlan() : exportar === 'entrenador' ? exportarEntrenador() : exportarEstado()">
+      <mat-icon>picture_as_pdf</mat-icon> Exportar PDF</button>
+  </div>
+</ng-template>

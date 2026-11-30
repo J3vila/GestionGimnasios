@@ -1,0 +1,83 @@
+<h2 mat-dialog-title class="py-5! text-center font-bold!">{{ titulo }}</h2>
+<mat-divider class="border-2"></mat-divider>
+
+<mat-dialog-content>
+  <form id="frmEntrenador" [formRoot]="frmEntrenador" class="grid gap-4 py-2">
+    <fieldset [disabled]="soloLectura" class="grid gap-4">
+      <mat-form-field appearance="outline">
+        <mat-label>Especialidad</mat-label>
+        <select matNativeControl [formField]="frmEntrenador.especialidad_id">
+          <option value="">Seleccione una especialidad</option>
+          @for (esp of especialidades(); track esp.id) {
+            <option [value]="esp.id">{{ esp.nombre }}</option>
+          }
+        </select>
+        @if (frmEntrenador.especialidad_id().touched() && frmEntrenador.especialidad_id().invalid()) {
+          @for(error of frmEntrenador.especialidad_id().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+          }
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Nombre completo</mat-label>
+        <input matInput placeholder="Nombre del entrenador" [formField]="frmEntrenador.nombre_completo" />
+        @if (frmEntrenador.nombre_completo().touched() && frmEntrenador.nombre_completo().invalid()) {
+          @for(error of frmEntrenador.nombre_completo().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+          }
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Certificación</mat-label>
+        <input matInput placeholder="Número de certificación" [formField]="frmEntrenador.certificacion" />
+        @if (frmEntrenador.certificacion().touched() && frmEntrenador.certificacion().invalid()) {
+          @for(error of frmEntrenador.certificacion().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+          }
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Teléfono</mat-label>
+        <input matInput type="tel" placeholder="9999-9999" [formField]="frmEntrenador.telefono" />
+        @if (frmEntrenador.telefono().touched() && frmEntrenador.telefono().invalid()) {
+          @for(error of frmEntrenador.telefono().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+          }
+        }
+      </mat-form-field>
+
+      @if (!isEditing) {
+        <mat-form-field appearance="outline">
+          <mat-label>Usuario</mat-label>
+          <input matInput placeholder="Nombre de usuario" autocomplete="off" [formField]="frmEntrenador.username" />
+          @if (frmEntrenador.username().touched() && frmEntrenador.username().invalid()) {
+            @for(error of frmEntrenador.username().errors(); track error.kind) {
+              <mat-error>{{ error.message }}</mat-error>
+            }
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Contraseña</mat-label>
+          <input matInput type="password" placeholder="Contraseña" autocomplete="new-password" [formField]="frmEntrenador.password" />
+          @if (frmEntrenador.password().touched() && frmEntrenador.password().invalid()) {
+            @for(error of frmEntrenador.password().errors(); track error.kind) {
+              <mat-error>{{ error.message }}</mat-error>
+            }
+          }
+        </mat-form-field>
+      }
+    </fieldset>
+  </form>
+</mat-dialog-content>
+
+<mat-divider class="border-2"></mat-divider>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" [mat-dialog-close]="false">{{ soloLectura ? 'Cerrar' : 'Cancelar' }}</button>
+  @if (!soloLectura) {
+    <button mat-flat-button color="primary" type="submit" form="frmEntrenador" [disabled]="frmEntrenador().invalid()">Guardar</button>
+  }
+</mat-dialog-actions>

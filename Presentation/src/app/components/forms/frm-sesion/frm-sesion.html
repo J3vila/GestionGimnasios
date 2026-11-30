@@ -1,0 +1,58 @@
+<h2 mat-dialog-title class="py-5! text-center font-bold!">{{ titulo }}</h2>
+<mat-divider class="border-2"></mat-divider>
+
+<mat-dialog-content>
+  <form id="frmSesion" [formRoot]="frmSesion" class="grid gap-4 py-2">
+    <mat-form-field appearance="outline">
+      <mat-label>Cliente</mat-label>
+      <select matNativeControl [formField]="frmSesion.cliente_id">
+        <option value="">Seleccione un cliente</option>
+        @for (cliente of clientes(); track cliente.id) {
+          <option [value]="cliente.id">{{ cliente.nombre_completo }}</option>
+        }
+      </select>
+      @if (frmSesion.cliente_id().touched() && frmSesion.cliente_id().invalid()) {
+        @for(error of frmSesion.cliente_id().errors(); track error.kind) {
+          <mat-error>{{ error.message }}</mat-error>
+        }
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Entrenador</mat-label>
+      <select matNativeControl [formField]="frmSesion.entrenador_id">
+        <option value="">Seleccione un entrenador</option>
+        @for (entrenador of entrenadores(); track entrenador.id) {
+          <option [value]="entrenador.id">{{ entrenador.nombre_completo }}</option>
+        }
+      </select>
+      @if (frmSesion.entrenador_id().touched() && frmSesion.entrenador_id().invalid()) {
+        @for(error of frmSesion.entrenador_id().errors(); track error.kind) {
+          <mat-error>{{ error.message }}</mat-error>
+        }
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Fecha y hora</mat-label>
+      <input matInput type="datetime-local" [formField]="frmSesion.fecha_hora" />
+      @if (frmSesion.fecha_hora().touched() && frmSesion.fecha_hora().invalid()) {
+        @for(error of frmSesion.fecha_hora().errors(); track error.kind) {
+          <mat-error>{{ error.message }}</mat-error>
+        }
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Objetivo (opcional)</mat-label>
+      <textarea matInput rows="3" placeholder="Ej.: rutina de fuerza tren superior" [formField]="frmSesion.objetivo"></textarea>
+      <mat-hint align="end">{{ objSesion().objetivo.length }}/500</mat-hint>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-divider class="border-2"></mat-divider>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" [mat-dialog-close]="false">Cancelar</button>
+  <button mat-flat-button color="primary" type="submit" form="frmSesion" [disabled]="frmSesion().invalid()">Guardar</button>
+</mat-dialog-actions>

@@ -1,0 +1,554 @@
+openapi: 3.0.3
+info:
+  title: Gestión de Gimnasios - API REST (capa de Negocio)
+  version: 1.0.0
+  description: |
+    API de la capa de Negocio (Slim 4 + JWT). Es la única API que consumen la plataforma web y la app móvil.
+    La capa de Negocio valida los datos (Respect/Validation), aplica las reglas de negocio y los permisos por rol
+    (RoleMiddleware) y reenvía las operaciones a la capa de Datos (Slim 4 + Eloquent + MySQL) mediante DataService (Guzzle).
+
+    **Roles:** 1 = Administrador, 2 = Entrenador, 3 = Cliente.
+
+    **Formato de respuestas:**
+    - Éxito: `{"data": ...}` o `{"message": "..."}`; listados paginados agregan `pagination {offset, limit, total}`.
+    - Error: `{"error": "mensaje"}` o `{"errors": {"campo": "mensaje"}}`.
+    - Códigos: 200, 201, 401 (token inválido o ausente), 403 (rol o pertenencia no permitidos),
+      404 (no existe), 409 (conflicto de agenda o de estado), 422 (datos inválidos), 502 (capa de datos no disponible).
+servers:
+  - url: http://localhost:9090/api
+    description: Docker Compose (contenedor web_negocio)
+  - url: http://localhost:4200/api
+    description: A través del proxy Nginx del contenedor web_presentacion
+tags:
+  - name: Autenticación
+  - name: Usuarios
+  - name: Entrenadores
+  - name: Clientes
+  - name: Administrativos
+  - name: Planes
+  - name: Membresías
+  - name: Sesiones
+  - name: Reportes
+security:
+  - bearerAuth: []
+
+paths:
+  /auth/login:
+    post:
+      tags: [Autenticación]
+      summary: Inicia sesión y devuelve el token de acceso y el token de refresco
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Login' }
+            example: { username: admin, password: 'Admin123#' }
+      responses:
+        '200':
+          description: Tokens generados
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Tokens' }
+        '401': { $ref: '#/components/responses/NoAutorizado' }
+        '422': { $ref: '#/components/responses/Invalido' }
+  /auth/refresh-session/{id}:
+    patch:
+      tags: [Autenticación]
+      summary: Renueva la sesión con el token de refresco
+      security: []
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, properties: { tkRef: { type: string } } }
+      responses:
+        '200': { description: Tokens nuevos, content: { application/json: { schema: { $ref: '#/components/schemas/Tokens' } } } }
+        '401': { $ref: '#/components/responses/NoAutorizado' }
+  /auth/loggout/{id}:
+    delete:
+      tags: [Autenticación]
+      summary: Cierra la sesión (invalida el token de refresco)
+      security: []
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200': { $ref: '#/components/responses/Mensaje' }
+
+  /usuarios/perfil:
+    get:
+      tags: [Usuarios]
+      summary: Perfil del usuario del token (todos los roles)
+      responses:
+        '200':
+          description: Perfil
+          content:
+            application/json:
+              schema: { type: object, properties: { data: { $ref: '#/components/schemas/Perfil' } } }
+  /usuarios/password:
+    patch:
+      tags: [Usuarios]
+      summary: Cambia la contraseña propia (el usuario se toma del token)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [actual, nueva, confirmacion]
+              properties:
+                actual: { type: string }
+                nueva: { type: string, description: '8-64 caracteres con mayúscula, minúscula, número y símbolo #$@*' }
+                confirmacion: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/Mensaje' }
+        '422': { $ref: '#/components/responses/Invalido' }
+  /usuarios/reset-password/{id}:
+    patch:
+      tags: [Usuarios]
+      summary: El Administrador asigna una contraseña temporal a otro usuario
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [nueva], properties: { nueva: { type: string } } }
+      responses:
+        '200': { $ref: '#/components/responses/Mensaje' }
+        '403': { $ref: '#/components/responses/Prohibido' }
+        '422': { $ref: '#/components/responses/Invalido' }
+
+  /especialidades:
+    get:
+      tags: [Entrenadores]
+      summary: Catálogo de especialidades (Admin)
+      responses:
+        '200': { description: Lista de especialidades }
+  /entrenadores:
+    get:
+      tags: [Entrenadores]
+      summary: Lista todos los entrenadores (Admin)
+      responses:
+        '200': { description: Lista, content: { application/json: { schema: { $ref: '#/components/schemas/ListaEntrenadores' } } } }
+    post:
+      tags: [Entrenadores]
+      summary: Crea un entrenador y su usuario en una transacción (Admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntrenadorNuevo' }
+      responses:
+        '201': { description: Creado }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        '422': { $ref: '#/components/responses/Invalido' }
+  /entrenadores/filter/{offset}/{limit}:
+    get:
+      tags: [Entrenadores]
+      summary: Listado paginado con filtros (Admin)
+      parameters:
+        - $ref: '#/components/parameters/Offset'
+        - $ref: '#/components/parameters/Limit'
+        - { name: nombre, in: query, schema: { type: string } }
+        - { name: especialidad, in: query, schema: { type: string } }
+        - { name: certificacion, in: query, schema: { type: string } }
+      responses:
+        '200': { description: Página, content: { application/json: { schema: { $ref: '#/components/schemas/PaginaEntrenadores' } } } }
+  /entrenadores/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Entrenadores]
+      summary: Consulta un entrenador (Admin)
+      responses:
+        '200': { description: Entrenador }
+        '404': { $ref: '#/components/responses/NoEncontrado' }
+    put:
+      tags: [Entrenadores]
+      summary: Modifica especialidad, nombre, certificación o teléfono (Admin)
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntrenadorCambios' }
+      responses:
+        '200': { description: Actualizado }
+        '422': { $ref: '#/components/responses/Invalido' }
+    delete:
+      tags: [Entrenadores]
+      summary: Elimina el entrenador y su usuario si no tiene sesiones (Admin)
+      responses:
+        '200': { $ref: '#/components/responses/Mensaje' }
+        '409': { $ref: '#/components/responses/Conflicto' }
+
+  /clientes:
+    get:
+      tags: [Clientes]
+      summary: Lista todos los clientes (Admin, Entrenador)
+      responses: { '200': { description: Lista } }
+    post:
+      tags: [Clientes]
+      summary: Crea un cliente y su usuario (Admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ClienteNuevo' }
+      responses:
+        '201': { description: Creado }
+        '409': { $ref: '#/components/responses/Conflicto' }
+        '422': { $ref: '#/components/responses/Invalido' }
+  /clientes/filter/{offset}/{limit}:
+    get:
+      tags: [Clientes]
+      summary: Listado paginado con filtros por nombre y cédula (Admin, Entrenador)
+      parameters:
+        - $ref: '#/components/parameters/Offset'
+        - $ref: '#/components/parameters/Limit'
+        - { name: nombre, in: query, schema: { type: string } }
+        - { name: cedula, in: query, schema: { type: string } }
+      responses: { '200': { description: Página } }
+  /clientes/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Clientes]
+      summary: Consulta un cliente (Admin, Entrenador)
+      responses: { '200': { description: Cliente }, '404': { $ref: '#/components/responses/NoEncontrado' } }
+    put:
+      tags: [Clientes]
+      summary: Modifica cédula, nombre, fecha de nacimiento o teléfono (Admin)
+      responses: { '200': { description: Actualizado }, '422': { $ref: '#/components/responses/Invalido' } }
+    delete:
+      tags: [Clientes]
+      summary: Elimina el cliente y su usuario si no tiene historial (Admin)
+      responses: { '200': { $ref: '#/components/responses/Mensaje' }, '409': { $ref: '#/components/responses/Conflicto' } }
+
+  /administradores:
+    get:
+      tags: [Administrativos]
+      summary: Lista los administrativos (Admin)
+      responses: { '200': { description: Lista } }
+    post:
+      tags: [Administrativos]
+      summary: Crea un administrativo y su usuario con rol Administrador (Admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nombre_completo, username, password]
+              properties: { nombre_completo: { type: string }, username: { type: string }, password: { type: string } }
+      responses: { '201': { description: Creado }, '409': { $ref: '#/components/responses/Conflicto' }, '422': { $ref: '#/components/responses/Invalido' } }
+  /administradores/filter/{offset}/{limit}:
+    get:
+      tags: [Administrativos]
+      summary: Listado paginado con filtro por nombre (Admin)
+      parameters: [{ $ref: '#/components/parameters/Offset' }, { $ref: '#/components/parameters/Limit' }, { name: nombre, in: query, schema: { type: string } }]
+      responses: { '200': { description: Página } }
+  /administradores/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get: { tags: [Administrativos], summary: Consulta un administrativo, responses: { '200': { description: Administrativo } } }
+    put: { tags: [Administrativos], summary: Modifica el nombre, responses: { '200': { description: Actualizado } } }
+    delete:
+      tags: [Administrativos]
+      summary: Elimina un administrativo y su usuario (no puede eliminarse a sí mismo)
+      responses: { '200': { $ref: '#/components/responses/Mensaje' }, '403': { $ref: '#/components/responses/Prohibido' } }
+
+  /planes:
+    get:
+      tags: [Planes]
+      summary: Lista los planes de membresía (todos los roles)
+      responses: { '200': { description: Lista } }
+    post:
+      tags: [Planes]
+      summary: Crea un plan (Admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Plan' }
+      responses: { '201': { description: Creado }, '409': { $ref: '#/components/responses/Conflicto' }, '422': { $ref: '#/components/responses/Invalido' } }
+  /planes/filter/{offset}/{limit}:
+    get:
+      tags: [Planes]
+      summary: Listado paginado (Admin)
+      parameters: [{ $ref: '#/components/parameters/Offset' }, { $ref: '#/components/parameters/Limit' }, { name: nombre, in: query, schema: { type: string } }]
+      responses: { '200': { description: Página } }
+  /planes/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get: { tags: [Planes], summary: Consulta un plan, responses: { '200': { description: Plan } } }
+    put: { tags: [Planes], summary: Modifica un plan o lo desactiva (Admin), responses: { '200': { description: Actualizado } } }
+    delete:
+      tags: [Planes]
+      summary: Elimina un plan sin membresías (Admin)
+      responses: { '200': { $ref: '#/components/responses/Mensaje' }, '409': { $ref: '#/components/responses/Conflicto' } }
+
+  /membresias:
+    post:
+      tags: [Membresías]
+      summary: Registra una membresía; la fecha de fin y el monto se calculan según el plan (Admin)
+      description: Usa el procedimiento sp_registrar_membresia. Un cliente no puede tener dos membresías activas que se traslapen (409).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MembresiaNueva' }
+      responses: { '201': { $ref: '#/components/responses/Mensaje' }, '409': { $ref: '#/components/responses/Conflicto' }, '422': { $ref: '#/components/responses/Invalido' } }
+  /membresias/filter/{offset}/{limit}:
+    get:
+      tags: [Membresías]
+      summary: Listado paginado con filtros (Admin)
+      parameters:
+        - $ref: '#/components/parameters/Offset'
+        - $ref: '#/components/parameters/Limit'
+        - { name: cliente, in: query, schema: { type: string } }
+        - { name: plan, in: query, schema: { type: string } }
+        - { name: estado, in: query, schema: { type: string, enum: [Activa, Vencida, Cancelada] } }
+        - { name: desde, in: query, schema: { type: string, format: date } }
+        - { name: hasta, in: query, schema: { type: string, format: date } }
+      responses: { '200': { description: Página } }
+  /membresias/mis-membresias:
+    get:
+      tags: [Membresías]
+      summary: Membresías del cliente del token (Cliente)
+      responses: { '200': { description: Lista } }
+  /membresias/cliente/{id}:
+    get:
+      tags: [Membresías]
+      summary: Membresías de un cliente (Admin)
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses: { '200': { description: Lista } }
+  /membresias/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get: { tags: [Membresías], summary: Consulta una membresía (Admin), responses: { '200': { description: Membresía } } }
+    put:
+      tags: [Membresías]
+      summary: Cambia el plan o la fecha de inicio de una membresía Activa (Admin)
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, properties: { plan_id: { type: integer }, fecha_inicio: { type: string, format: date } } }
+      responses: { '200': { description: Actualizada }, '409': { $ref: '#/components/responses/Conflicto' } }
+    delete:
+      tags: [Membresías]
+      summary: Elimina una membresía Cancelada (Admin)
+      responses: { '200': { $ref: '#/components/responses/Mensaje' }, '409': { $ref: '#/components/responses/Conflicto' } }
+  /membresias/cancel/{id}:
+    patch:
+      tags: [Membresías]
+      summary: Cancela una membresía Activa (Admin)
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses: { '200': { description: Cancelada }, '409': { $ref: '#/components/responses/Conflicto' } }
+
+  /sesiones:
+    post:
+      tags: [Sesiones]
+      summary: Reserva una sesión de entrenamiento (Admin)
+      description: |
+        Reglas: RN-01 no en el pasado (422); RN-02 el entrenador no puede tener dos sesiones Programadas a la misma hora (409);
+        RN-03 tampoco el cliente (409); RN-06 objetivo opcional de máximo 500 caracteres; RN-08 formato Y-m-d H:i:s.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SesionNueva' }
+      responses: { '201': { $ref: '#/components/responses/Mensaje' }, '409': { $ref: '#/components/responses/Conflicto' }, '422': { $ref: '#/components/responses/Invalido' } }
+  /sesiones/filter/{offset}/{limit}:
+    get:
+      tags: [Sesiones]
+      summary: Listado paginado con filtros (Admin)
+      parameters:
+        - $ref: '#/components/parameters/Offset'
+        - $ref: '#/components/parameters/Limit'
+        - { name: estado, in: query, schema: { type: string, enum: [Programada, Completada, Cancelada] } }
+        - { name: cliente, in: query, schema: { type: string } }
+        - { name: entrenador, in: query, schema: { type: string } }
+        - { name: desde, in: query, schema: { type: string, format: date } }
+        - { name: hasta, in: query, schema: { type: string, format: date } }
+      responses: { '200': { description: Página } }
+  /sesiones/mis-sesiones:
+    get:
+      tags: [Sesiones]
+      summary: Sesiones del entrenador o del cliente del token
+      responses: { '200': { description: Lista } }
+  /sesiones/cliente/{id}:
+    get:
+      tags: [Sesiones]
+      summary: Sesiones de un cliente (Admin o el mismo cliente; si no, 403)
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses: { '200': { description: Lista }, '403': { $ref: '#/components/responses/Prohibido' } }
+  /sesiones/entrenador/{id}:
+    get:
+      tags: [Sesiones]
+      summary: Sesiones de un entrenador (Admin o el mismo entrenador; si no, 403)
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses: { '200': { description: Lista }, '403': { $ref: '#/components/responses/Prohibido' } }
+  /sesiones/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [Sesiones]
+      summary: Consulta una sesión (Admin o dueño)
+      responses: { '200': { description: Sesión }, '403': { $ref: '#/components/responses/Prohibido' }, '404': { $ref: '#/components/responses/NoEncontrado' } }
+    put:
+      tags: [Sesiones]
+      summary: Reprograma una sesión Programada (Admin) - RN-01, RN-02, RN-03, RN-04
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SesionNueva' }
+      responses: { '200': { description: Actualizada }, '409': { $ref: '#/components/responses/Conflicto' } }
+    delete:
+      tags: [Sesiones]
+      summary: Elimina una sesión Cancelada (Admin) - RN-07
+      responses: { '200': { $ref: '#/components/responses/Mensaje' }, '409': { $ref: '#/components/responses/Conflicto' } }
+  /sesiones/cancel/{id}:
+    patch:
+      tags: [Sesiones]
+      summary: Cancela una sesión Programada
+      description: El Admin cancela cualquiera. El Cliente solo las suyas (403 si no) y con la anticipación mínima de SESIONES_HORAS_MIN_CANCELACION (24 h por defecto, 409).
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses: { '200': { description: Cancelada }, '403': { $ref: '#/components/responses/Prohibido' }, '409': { $ref: '#/components/responses/Conflicto' } }
+  /sesiones/estado/{id}:
+    patch:
+      tags: [Sesiones]
+      summary: Cambia el estado de una sesión Programada
+      description: El Entrenador solo marca como Completada sus propias sesiones y después de su hora (RN-05). Una sesión Cancelada o Completada no cambia de estado (RN-04).
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [estado], properties: { estado: { type: string, enum: [Programada, Completada, Cancelada] } } }
+      responses: { '200': { description: Estado actualizado }, '403': { $ref: '#/components/responses/Prohibido' }, '409': { $ref: '#/components/responses/Conflicto' } }
+
+  /reportes/dashboard:
+    get:
+      tags: [Reportes]
+      summary: Métricas del dashboard (Admin)
+      responses:
+        '200':
+          description: Métricas
+          content:
+            application/json:
+              example: { data: { total_clientes: 3, total_entrenadores: 2, membresias_activas: 3, membresias_por_vencer: 1, sesiones_hoy: 0, ingresos_mes: '25000.00' } }
+  /reportes/ingresos/{anio}:
+    get:
+      tags: [Reportes]
+      summary: 'Reporte 1: ingresos por mes de un año (Admin)'
+      parameters: [{ name: anio, in: path, required: true, schema: { type: integer, example: 2026 } }]
+      responses: { '200': { description: 'Filas {mes, cantidad, total}' }, '422': { $ref: '#/components/responses/Invalido' } }
+  /reportes/membresias-plan:
+    get:
+      tags: [Reportes]
+      summary: 'Reporte 2: membresías por plan en un rango (Admin)'
+      parameters: [{ $ref: '#/components/parameters/Desde' }, { $ref: '#/components/parameters/Hasta' }]
+      responses: { '200': { description: 'Filas {plan, cantidad, total}' } }
+  /reportes/sesiones-entrenador:
+    get:
+      tags: [Reportes]
+      summary: 'Reporte 3: sesiones por entrenador en un rango (Admin)'
+      parameters: [{ $ref: '#/components/parameters/Desde' }, { $ref: '#/components/parameters/Hasta' }]
+      responses: { '200': { description: 'Filas {entrenador, programadas, completadas, canceladas, total}' } }
+  /reportes/sesiones-estado:
+    get:
+      tags: [Reportes]
+      summary: 'Reporte 4: sesiones por estado en un rango (Admin)'
+      parameters: [{ $ref: '#/components/parameters/Desde' }, { $ref: '#/components/parameters/Hasta' }]
+      responses: { '200': { description: 'Filas {estado, cantidad}' } }
+
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    Offset: { name: offset, in: path, required: true, schema: { type: integer, minimum: 0 } }
+    Limit: { name: limit, in: path, required: true, schema: { type: integer, minimum: 1, maximum: 100 } }
+    Desde: { name: desde, in: query, required: true, schema: { type: string, format: date, example: '2026-01-01' } }
+    Hasta: { name: hasta, in: query, required: true, schema: { type: string, format: date, example: '2026-12-31' } }
+  responses:
+    Mensaje: { description: Operación exitosa, content: { application/json: { schema: { type: object, properties: { message: { type: string } } } } } }
+    NoAutorizado: { description: Token inválido o ausente, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    Prohibido: { description: El rol o la pertenencia no permiten la operación, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    NoEncontrado: { description: No existe, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    Conflicto: { description: Conflicto de agenda, de estado o de duplicado, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    Invalido: { description: Datos inválidos, content: { application/json: { schema: { $ref: '#/components/schemas/Errores' } } } }
+  schemas:
+    Error: { type: object, properties: { error: { type: string } } }
+    Errores: { type: object, properties: { errors: { type: object, additionalProperties: { type: string } } } }
+    Paginacion: { type: object, properties: { offset: { type: integer }, limit: { type: integer }, total: { type: integer } } }
+    Login: { type: object, required: [username, password], properties: { username: { type: string }, password: { type: string } } }
+    Tokens: { type: object, properties: { token: { type: string, description: 'JWT de acceso (sub, username, rol_id, exp)' }, tkRef: { type: string, description: JWT de refresco } } }
+    Perfil:
+      type: object
+      properties:
+        id: { type: integer }
+        username: { type: string }
+        rol_id: { type: integer }
+        nombre_completo: { type: string }
+        cliente_id: { type: integer, nullable: true }
+        entrenador_id: { type: integer, nullable: true }
+        administrador_id: { type: integer, nullable: true }
+    Entrenador:
+      type: object
+      properties:
+        id: { type: integer }
+        usuario_id: { type: integer }
+        especialidad_id: { type: integer }
+        especialidad_nombre: { type: string }
+        nombre_completo: { type: string }
+        certificacion: { type: string }
+        telefono: { type: string, nullable: true }
+    EntrenadorCambios:
+      type: object
+      properties:
+        especialidad_id: { type: integer }
+        nombre_completo: { type: string, description: '11-150 caracteres, de 2 a 4 palabras, solo letras' }
+        certificacion: { type: string, maxLength: 50 }
+        telefono: { type: string, pattern: '^[2-9][0-9]{3}-[0-9]{4}$' }
+    EntrenadorNuevo:
+      allOf:
+        - $ref: '#/components/schemas/EntrenadorCambios'
+        - type: object
+          required: [especialidad_id, nombre_completo, certificacion, username, password]
+          properties:
+            username: { type: string, pattern: '^[a-z0-9]{8,16}$' }
+            password: { type: string }
+      example: { especialidad_id: 1, nombre_completo: Diego Alonso Brenes, certificacion: CERT-0099, telefono: 8888-9999, username: diegobrenes, password: 'Clave123#' }
+    ListaEntrenadores: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Entrenador' } } } }
+    PaginaEntrenadores:
+      type: object
+      properties:
+        data: { type: array, items: { $ref: '#/components/schemas/Entrenador' } }
+        pagination: { $ref: '#/components/schemas/Paginacion' }
+    ClienteNuevo:
+      type: object
+      required: [cedula, nombre_completo, fecha_nacimiento, username, password]
+      properties:
+        cedula: { type: string, description: '9 dígitos o DIMEX de 12 dígitos iniciando con 5' }
+        nombre_completo: { type: string }
+        fecha_nacimiento: { type: string, format: date }
+        telefono: { type: string }
+        username: { type: string }
+        password: { type: string }
+    Plan:
+      type: object
+      required: [nombre, duracion_dias, precio]
+      properties:
+        nombre: { type: string }
+        duracion_dias: { type: integer, minimum: 1 }
+        precio: { type: number, minimum: 1 }
+        descripcion: { type: string, maxLength: 255 }
+        activo: { type: boolean }
+    MembresiaNueva:
+      type: object
+      required: [cliente_id, plan_id, fecha_inicio]
+      properties:
+        cliente_id: { type: integer }
+        plan_id: { type: integer }
+        fecha_inicio: { type: string, format: date }
+    SesionNueva:
+      type: object
+      required: [cliente_id, entrenador_id, fecha_hora]
+      properties:
+        cliente_id: { type: integer }
+        entrenador_id: { type: integer }
+        fecha_hora: { type: string, example: '2026-12-05 18:00:00' }
+        objetivo: { type: string, maxLength: 500, nullable: true }

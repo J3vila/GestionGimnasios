@@ -1,0 +1,134 @@
+<mat-card class="bg-black" appearance="outlined">
+<div class="p-3 sm:p-6 bg-white border-4 border-gray-200 rounded-lg shadow-sm">
+  <mat-card-header class="bg-gray-200 h-13 justify-center">
+    <h1><mat-card-title class="font-extrabold! text-[1.5rem]!">{{ esAdmin() ? 'Gestión de Membresías' : 'Mis Membresías' }}</mat-card-title></h1>
+  </mat-card-header>
+  <mat-card-content class="relative overflow-x-auto shadow-sm sm:rounded-lg">
+    @if (esAdmin()) {
+      <mat-expansion-panel [expanded]="panelFilterState()" hideToggle (opened)="panelFilterState.set(true)"
+        (closed)="panelFilterState.set(false); onFilterClose();" class="mb-2! mt-2!">
+        <mat-expansion-panel-header>
+          <mat-panel-title> Filtrar - Click para {{panelFilterState() ? 'cerrar' : 'abrir'}} </mat-panel-title>
+        </mat-expansion-panel-header>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+          <mat-form-field>
+            <mat-label>Cliente</mat-label>
+            <input matInput [formField]="frmFilter.cliente" (input)="onFilterChange();">
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Plan</mat-label>
+            <input matInput [formField]="frmFilter.plan" (input)="onFilterChange();">
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Estado</mat-label>
+            <select matNativeControl [formField]="frmFilter.estado" (change)="onFilterChange();">
+              <option value="">Todos</option>
+              @for (estado of estados; track estado) {
+                <option [value]="estado">{{ estado }}</option>
+              }
+            </select>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Inicio desde</mat-label>
+            <input matInput type="date" [formField]="frmFilter.desde" (change)="onFilterChange();">
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Inicio hasta</mat-label>
+            <input matInput type="date" [formField]="frmFilter.hasta" (change)="onFilterChange();">
+          </mat-form-field>
+        </div>
+      </mat-expansion-panel>
+    }
+
+    <table mat-table [dataSource]="dataSource()" class="mat-shadow-2" aria-label="Listado de membresías">
+
+      <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef> Id </th>
+        <td mat-cell *matCellDef="let m"> {{m.id}} </td>
+      </ng-container>
+
+      <ng-container matColumnDef="cliente">
+        <th mat-header-cell *matHeaderCellDef> Cliente </th>
+        <td mat-cell *matCellDef="let m"> {{m.cliente}} </td>
+      </ng-container>
+
+      <ng-container matColumnDef="plan">
+        <th mat-header-cell *matHeaderCellDef> Plan </th>
+        <td mat-cell *matCellDef="let m"> {{m.plan}} </td>
+      </ng-container>
+
+      <ng-container matColumnDef="fecha_inicio">
+        <th mat-header-cell *matHeaderCellDef> Inicio </th>
+        <td mat-cell *matCellDef="let m"> {{m.fecha_inicio}} </td>
+      </ng-container>
+
+      <ng-container matColumnDef="fecha_fin">
+        <th mat-header-cell *matHeaderCellDef> Vence </th>
+        <td mat-cell *matCellDef="let m"> {{m.fecha_fin}} </td>
+      </ng-container>
+
+      <ng-container matColumnDef="monto">
+        <th mat-header-cell *matHeaderCellDef> Monto </th>
+        <td mat-cell *matCellDef="let m"> {{colones(m.monto)}} </td>
+      </ng-container>
+
+      <ng-container matColumnDef="estado">
+        <th mat-header-cell *matHeaderCellDef> Estado </th>
+        <td mat-cell *matCellDef="let m">
+          <span class="px-2 py-0.5 rounded text-xs font-bold {{ claseEstado(m.estado) }}">{{m.estado}}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="botonera">
+        <th mat-header-cell *matHeaderCellDef style="text-align: center;">
+          <button (click)="onCreate();" aria-label="Registrar membresía" matTooltip="Registrar membresía"
+            class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-10 py-0.5 focus:outline-none cursor-pointer">
+            <mat-icon class="font-bold!">add</mat-icon>
+          </button>
+        </th>
+        <td mat-cell *matCellDef="let element">
+          <div class="flex gap-1 justify-center">
+            @if (element.estado === 'Activa') {
+              <button (click)="onEdit(element);" aria-label="Modificar" matTooltip="Modificar plan o fecha"
+                class="flex content-center items-center focus:outline-none text-white bg-yellow-400 hover:bg-yellow-500 focus:ring-4 focus:ring-yellow-300 font-medium rounded-lg text-sm px-2 py-1 cursor-pointer">
+                <mat-icon>edit</mat-icon></button>
+              <button (click)="onCancel(element);" aria-label="Cancelar membresía" matTooltip="Cancelar membresía"
+                class="flex content-center items-center focus:outline-none text-white bg-orange-600 hover:bg-orange-700 focus:ring-4 focus:ring-orange-300 font-medium rounded-lg text-sm px-2 py-1 cursor-pointer"><mat-icon>block</mat-icon></button>
+            }
+            @if (element.estado === 'Cancelada') {
+              <button (click)="onDelete(element);" aria-label="Eliminar" matTooltip="Eliminar"
+                class="flex content-center items-center focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-2 py-1 cursor-pointer"><mat-icon>delete</mat-icon></button>
+            }
+          </div>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns()"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns();"></tr>
+    </table>
+
+    @if (esAdmin()) {
+      <mat-paginator
+        [length]="totalMembresias()"
+        [pageIndex]="pageIndex()"
+        [pageSize]="pageSize()"
+        [pageSizeOptions]="opcionesPagina"
+        (page)="onPage($event)"
+        showFirstLastButtons
+        aria-label="Seleccionar página de membresías">
+      </mat-paginator>
+    }
+
+  </mat-card-content>
+</div>
+  <mat-card-footer class="flex flex-wrap justify-end gap-2 p-3">
+    @if (esAdmin()) {
+      <button matFab extended (click)="toggleFilterPanel()">
+        {{ panelFilterState() ? 'Ocultar filtro' : 'Filtrar' }}
+        <mat-icon>filter_list</mat-icon></button>
+    }
+    <button matFab extended (click)="onPrint()">Imprimir <mat-icon>print</mat-icon></button>
+  </mat-card-footer>
+</mat-card>
+
+@if (dataSource().length === 0) { <p role="status">No hay membresías para mostrar.</p> }

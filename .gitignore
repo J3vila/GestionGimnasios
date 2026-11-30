@@ -1,0 +1,18 @@
+mysql/
+
+**/vendor/
+**/RestRequest/
+node_modules/
+.phpunit.cache/
+.env.prod
+ca.pem
+
+# Compilaciones y archivos locales
+Presentation/dist/
+Presentation/.angular/
+Presentation/android/app/build/
+Presentation/android/build/
+Presentation/android/.gradle/
+Presentation/android/local.properties
+entregables/
+AVANCE.md

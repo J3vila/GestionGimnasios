@@ -1,0 +1,54 @@
+<h2 mat-dialog-title class="py-5! text-center font-bold!">{{ titulo }}</h2>
+<mat-divider class="border-2"></mat-divider>
+
+<mat-dialog-content>
+  <form id="frmPlan" [formRoot]="frmPlan" class="grid gap-4 py-2">
+    <mat-form-field appearance="outline">
+      <mat-label>Nombre del plan</mat-label>
+      <input matInput placeholder="Mensual" [formField]="frmPlan.nombre" />
+      @if (frmPlan.nombre().touched() && frmPlan.nombre().invalid()) {
+        @for(error of frmPlan.nombre().errors(); track error.kind) {
+          <mat-error>{{ error.message }}</mat-error>
+        }
+      }
+    </mat-form-field>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <mat-form-field appearance="outline">
+        <mat-label>Duración (días)</mat-label>
+        <input matInput type="number" [formField]="frmPlan.duracion_dias" />
+        @if (frmPlan.duracion_dias().touched() && frmPlan.duracion_dias().invalid()) {
+          @for(error of frmPlan.duracion_dias().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+          }
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Precio (₡)</mat-label>
+        <input matInput type="number" step="0.01" [formField]="frmPlan.precio" />
+        @if (frmPlan.precio().touched() && frmPlan.precio().invalid()) {
+          @for(error of frmPlan.precio().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+          }
+        }
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Descripción (opcional)</mat-label>
+      <textarea matInput rows="2" [formField]="frmPlan.descripcion"></textarea>
+    </mat-form-field>
+
+    <label class="flex items-center gap-2">
+      <input type="checkbox" [formField]="frmPlan.activo" />
+      Plan activo (disponible para nuevas membresías)
+    </label>
+  </form>
+</mat-dialog-content>
+
+<mat-divider class="border-2"></mat-divider>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" [mat-dialog-close]="false">Cancelar</button>
+  <button mat-flat-button color="primary" type="submit" form="frmPlan" [disabled]="frmPlan().invalid()">Guardar</button>
+</mat-dialog-actions>
