@@ -10,14 +10,18 @@ final class DataService
     private ClientInterface $client;
     public function __construct(object $config, ?ClientInterface $client = null)
     {
+        // En la nube la capa de Datos solo acepta peticiones con la llave interna (X-Internal-Key)
+        $headers = ['Accept' => 'application/json'];
+        $internalKey = $_ENV['INTERNAL_KEY'] ?? '';
+        if ($internalKey !== '') {
+            $headers['X-Internal-Key'] = $internalKey;
+        }
         $this->client = $client ?? new Client([
             'base_uri' => rtrim($config->api_data, '/') . '/',
             'timeout' => $config->timeout,
             'connect_timeout' => $config->timeout,
             'http_errors' => false,
-            'headers' => [
-                'Accept' => 'application/json'
-            ]
+            'headers' => $headers
         ]);
     }
     public function get(string $path, array $query = []): ResponseInterface
