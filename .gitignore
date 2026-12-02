@@ -16,3 +16,6 @@ Presentation/android/.gradle/
 Presentation/android/local.properties
 entregables/
 AVANCE.md
+
+# Caché de Firebase
+**/.firebase/

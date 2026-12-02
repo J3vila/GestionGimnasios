@@ -54,6 +54,10 @@ export const routes: Routes = [
         loadComponent: () => import('./components/cambiar-password/cambiar-password')
         .then(m => m.CambiarPassword)
     },
+    { path: 'descargar',  // pública: descarga de la app sin iniciar sesión
+        loadComponent: () => import('./components/descargar-app/descargar-app')
+        .then(m => m.DescargarApp)
+    },
     { path: '403', loadComponent: () => import ('./components/error403-component/error403-component')
         .then(m => m.Error403Component)
     },

@@ -43,6 +43,11 @@ export class FrmLogin {
     }
   }
 );
+irADescarga(evento: Event) {
+  evento.preventDefault();
+  this.dialogRef.close();
+  this.router.navigate(['/descargar']);
+}
 login(datos : LoginForm) {
      this.srvAuth.login(datos)
       .subscribe({
