@@ -6,7 +6,7 @@ Referencia: repositorio del curso `luiswest/CitasMedicas`, rama `prep` (última 
 
 | Archivo | Resultado |
 |---|---|
-| `Presentation/package.json`, `pnpm-lock.yaml` | **Idénticos** (ninguna librería nueva en el front) |
+| `Presentation/package.json` | Igual al del profesor **más 2 plugins oficiales de Capacitor** (`@capacitor/camera`, `@capacitor/preferences`) para el uso de hardware del celular que exige el enunciado |
 | `Business/composer.json`, `composer.lock`, `Data/composer.json` | **Idénticos** (ninguna librería nueva en el back) |
 | `Business/phpunit.xml`, `public/index.php`, `.htaccess` | Idénticos |
 | `Data/src/app/conexion.php`, `config.php`, `eloquent.php`, `Models/User.php`, `controllers/Auth.php` | Idénticos |
@@ -37,7 +37,7 @@ Referencia: repositorio del curso `luiswest/CitasMedicas`, rama `prep` (última 
 | `CALL sp_crear_cita(..., @resultado)` | `sp_crear_sesion`, `sp_registrar_membresia` |
 | `slot_activo` + índice único (migración del profesor 26/11) | Tabla `sesiones` |
 | Validadores con `reglas()` + `validate()` de Respect/Validation | 7 validadores |
-| Pruebas PHPUnit con `setUp`, `DataProvider` y caso válido base | 7 clases, 79 pruebas |
+| Pruebas PHPUnit con `setUp`, `DataProvider` y caso válido base | 90 pruebas (validadores y servicios de negocio) |
 | `medico-service.ts` con `httpResource` + `filtrar()/paginar()/guardar()` | 6 servicios |
 | `medico-component` (tabla Material, panel filtro, paginador, Imprimir) | 6 componentes |
 | `frm-medico` (diálogo + Signal Forms + `matchesPattern`) | 8 formularios |
@@ -59,8 +59,8 @@ Referencia: repositorio del curso `luiswest/CitasMedicas`, rama `prep` (última 
 | Temática de gimnasio | Clientes = Pacientes, Entrenadores = Médicos, Sesiones = Citas; **Planes y Membresías** (módulo principal) con el mismo patrón de Médicos |
 | Dashboard de métricas | Procedimiento almacenado + tarjetas de Angular Material |
 | 4 reportes con gráficos/exportación | Procedimientos almacenados + `PrintService` (jsPDF ya existente); gráficos dibujados con jsPDF y con HTML/Tailwind |
-| Swagger/OpenAPI | Archivo `docs/openapi.yaml` (documentación, no código) |
-| Hardware del móvil | Almacenamiento local de los tokens (`TokenService`, ya existente) |
+| Swagger/OpenAPI | `docs/openapi.yaml` + página Swagger UI en `/api/docs` (cargada desde CDN, sin librerías PHP nuevas) |
+| Hardware del móvil | Carné digital con cámara/galería y almacenamiento local del teléfono (plugins oficiales de Capacitor, el mismo framework móvil del curso) |
 
 ## 6. Ajustes menores (sin librerías nuevas)
 
