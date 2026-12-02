@@ -191,10 +191,14 @@ export class EntrenadorComponent implements OnInit {
   }
 
   onFilterChange() {
-    this.filtro.nombre = this.objFilter().nombre;
-    this.filtro.especialidad = this.objFilter().especialidad;
-    this.filtro.certificacion = this.objFilter().certificacion;
-    this.filtrarEntrenadores();
+    // El evento (input) llega antes de que Signal Forms actualice el modelo:
+    // se lee el filtro en la siguiente tarea para usar el valor ya escrito
+    setTimeout(() => {
+      this.filtro.nombre = this.objFilter().nombre;
+      this.filtro.especialidad = this.objFilter().especialidad;
+      this.filtro.certificacion = this.objFilter().certificacion;
+      this.filtrarEntrenadores();
+    });
   }
 
   ngOnInit(): void {

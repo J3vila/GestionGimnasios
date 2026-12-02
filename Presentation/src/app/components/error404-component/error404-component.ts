@@ -1,7 +1,8 @@
 import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 @Component({
-  imports: [],
+  imports: [RouterLink],
   selector: 'app-error404-component',
   styleUrl: './error404-component.css',
   templateUrl: './error404-component.html',

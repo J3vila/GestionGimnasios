@@ -54,6 +54,10 @@ final class Auth extends Tokens
         }
     }
     public function loggout(Request $request, Response $response, $args): Response {
+        // Solo el dueño de la sesión puede cerrarla: el token (aunque esté vencido) debe ser válido y del mismo usuario
+        if (!$this->esTokenDelUsuario($request, (string) $args['id'])) {
+            return $this->json($response, ['error' => 'No puede cerrar la sesión de otro usuario.'], 403);
+        }
         try {
                 $this->saveRefreshToken($args['id'], "");
                 return $this->json($response, ['message' => 'Sesión cerrada correctamente.'],200);              

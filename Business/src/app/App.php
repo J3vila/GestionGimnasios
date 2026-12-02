@@ -21,6 +21,10 @@ $dotenv->load();
 // Zona horaria del negocio (validaciones de fechas: sesiones en el pasado, anticipación de cancelación)
 date_default_timezone_set($_ENV['APP_TZ'] ?? 'America/Costa_Rica');
 
+// APP_DEBUG=true solo en desarrollo: en producción no se muestran trazas ni errores internos al cliente
+$appDebug = filter_var($_ENV['APP_DEBUG'] ?? false, FILTER_VALIDATE_BOOLEAN);
+ini_set('display_errors', $appDebug ? '1' : '0');
+
 $container = new Container();
 
 AppFactory::setContainer($container);
@@ -40,7 +44,7 @@ $app->add(new JwtAuthentication(
         ['/api/auth'])]
 ));
 
-$errorMiddleware = $app->addErrorMiddleware(true, true, true);
+$errorMiddleware = $app->addErrorMiddleware($appDebug, true, true);
 $errorMiddleware->setErrorHandler(AuthorizationException::class,
 	function ($request, AuthorizationException $exception, bool $displayErrorDetails) use ($app) {
 		$response = $app->getResponseFactory()->createResponse(401);

@@ -31,8 +31,9 @@ services:
     build:
       context: .
       dockerfile: ./Data/Dockerfile
-    ports:
-      - 8080:80
+    # Sin puerto publicado: solo la capa de Negocio la consume por la red interna de Docker
+    expose:
+      - 80
     depends_on:
       - db
   webnegocio:

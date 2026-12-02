@@ -173,9 +173,13 @@ export class ClienteComponent implements OnInit {
     this.panelFilterState.update((isOpen) => !isOpen);
   }
   onFilterChange() {
-    this.filtro.nombre = this.objFilter().nombre;
-    this.filtro.cedula = this.objFilter().cedula;
-    this.filtrarClientes();
+    // El evento (input) llega antes de que Signal Forms actualice el modelo:
+    // se lee el filtro en la siguiente tarea para usar el valor ya escrito
+    setTimeout(() => {
+      this.filtro.nombre = this.objFilter().nombre;
+      this.filtro.cedula = this.objFilter().cedula;
+      this.filtrarClientes();
+    });
   }
 
   ngOnInit(): void {

@@ -1,12 +1,12 @@
 <section class="flex">
     <mat-toolbar class="header">
-        <button matIconButton class="botonMenu" (click)="sidenav.toggle();"
+        <button matIconButton class="botonMenu" (click)="sidenav.toggle();" aria-label="Abrir o cerrar el menú"
                 [matTooltip]="sidenav.opened ? 'Cerrar menu' : 'Abrir menu'" matTooltipPosition="right"
                  [disabled]="!authService.sesionActiva()">
                 <mat-icon>menu</mat-icon>
         </button>
         <div class="me-4 flex">
-            <button mat-icon-button [matMenuTriggerFor]="menu" #menuTrigger class="botonMenu">
+            <button mat-icon-button [matMenuTriggerFor]="menu" #menuTrigger class="botonMenu" aria-label="Menú de usuario">
                 <mat-icon>person</mat-icon>
             </button>
         </div>

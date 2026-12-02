@@ -55,6 +55,25 @@ class Tokens {
 
         return json_decode((string) $upstream->getBody(), true);
 
-    }     
+    }
+
+    // Verifica que el token de acceso (Authorization: Bearer) sea auténtico y pertenezca al usuario $id.
+    // Se acepta un token vencido (hasta la vigencia del token de refresco) porque el cierre de sesión
+    // también ocurre cuando el token ya expiró.
+    protected function esTokenDelUsuario(\Psr\Http\Message\ServerRequestInterface $request, string $id): bool {
+        if (!preg_match('/^Bearer\s+(\S+)$/i', $request->getHeaderLine('Authorization'), $match)) {
+            return false;
+        }
+        $leewayAnterior = JWT::$leeway;
+        JWT::$leeway = $this->container->get('config')->jwt_ref_ttl;
+        try {
+            $claims = JWT::decode($match[1], new Key($this->container->get('config')->key, 'HS256'));
+        } catch (\Throwable) {
+            return false;
+        } finally {
+            JWT::$leeway = $leewayAnterior;
+        }
+        return (string) ($claims->sub ?? '') === $id;
+    }
 
 }

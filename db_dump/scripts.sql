@@ -367,6 +367,7 @@ insert into sesiones (cliente_id, entrenador_id, fecha_hora, estado, objetivo) v
     (1, 1, CONCAT(DATE_SUB(CURDATE(), INTERVAL 10 DAY), ' 08:00:00'), 'Completada', 'Rutina de fuerza tren superior'),
     (2, 1, CONCAT(DATE_SUB(CURDATE(), INTERVAL 7 DAY), ' 09:00:00'), 'Completada', 'Evaluación física inicial'),
     (3, 2, CONCAT(DATE_SUB(CURDATE(), INTERVAL 5 DAY), ' 17:00:00'), 'Cancelada', 'Yoga para flexibilidad'),
-    (1, 2, CONCAT(DATE_ADD(CURDATE(), INTERVAL 2 DAY), ' 18:00:00'), 'Programada', 'Yoga para recuperación'),
+    (2, 1, CONCAT(DATE_SUB(CURDATE(), INTERVAL 1 DAY), ' 07:00:00'), 'Programada', 'Rutina de movilidad'),
+    (1, 2, CONCAT(DATE_ADD(CURDATE(), INTERVAL 5 DAY), ' 18:00:00'), 'Programada', 'Yoga para recuperación'),
     (2, 1, CONCAT(DATE_ADD(CURDATE(), INTERVAL 3 DAY), ' 07:00:00'), 'Programada', 'Hipertrofia tren inferior'),
     (3, 1, CONCAT(DATE_ADD(CURDATE(), INTERVAL 4 DAY), ' 10:00:00'), 'Programada', NULL);
