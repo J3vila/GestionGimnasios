@@ -1,9 +1,3 @@
-# Gestión de Gimnasios: entorno con 4 contenedores
-#   db: base de datos MySQL
-#   webdatos: API REST capa de Datos (Slim + Eloquent)
-#   webnegocio: API REST capa de Negocio (Slim + JWT)
-#   webpresentacion: cliente web Angular servido por Nginx
-# Levantar con: docker compose up -d
 services:
   db:
     image: mysql:9.7
@@ -37,7 +31,6 @@ services:
     build:
       context: .
       dockerfile: ./Data/Dockerfile
-    # Sin puerto publicado: solo la capa de Negocio la consume por la red interna de Docker
     expose:
       - 80
     depends_on:

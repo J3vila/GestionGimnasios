@@ -7,7 +7,6 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Container\ContainerInterface;
 
 class Plan {
-
     public function __construct(private ContainerInterface $container) {}
 
     public function read(Request $request, Response $response, array $args): Response {
@@ -161,7 +160,6 @@ class Plan {
             return $this->json($response, ['error' => 'Plan no encontrado.'], 404);
         }
 
-        // Verificar si el plan tiene membresías registradas
         $membresiasCount = $eloquent->table('membresias')
             ->where('plan_id', $plan->id)
             ->count();

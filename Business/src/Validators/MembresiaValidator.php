@@ -54,7 +54,6 @@ final class MembresiaValidator
         return $errors;
     }
 
-    // Solo las membresías activas se modifican o cancelan; solo las canceladas se eliminan
     public function puedeModificar(string $estado): bool
     {
         return $estado === 'Activa';

@@ -6,7 +6,6 @@ namespace App\Validators;
 use Respect\Validation\ValidatorBuilder as v;
 
 final class ClienteValidator {
-    // Campos que se pueden modificar (username y password solo al crear)
     public const CAMPOS_EDITABLES = ['cedula', 'nombre_completo', 'fecha_nacimiento', 'telefono'];
 
     private function reglas(): array {
@@ -51,7 +50,6 @@ final class ClienteValidator {
         ];
     }
 
-    // $parcial = true: solo valida los campos editables presentes (actualización)
     public function validate(array $data, bool $parcial = false): array {
         $errores = [];
 
@@ -63,14 +61,13 @@ final class ClienteValidator {
             $regla = $config['regla'];
             $mensaje = $config['mensaje'];
             if ($campo === 'telefono' && ($valor === null || $valor === "")) {
-                continue; // Permitir que el campo teléfono sea opcional
+                continue;
             }
             if ($regla->validate($valor)->hasFailed()) {
                 $errores[$campo] = $mensaje;
             }
         }
 
-        // La fecha de nacimiento no puede ser futura
         if (!isset($errores['fecha_nacimiento']) && is_string($data['fecha_nacimiento'] ?? null)
             && strtotime($data['fecha_nacimiento']) > time()) {
             $errores['fecha_nacimiento'] = 'La fecha de nacimiento no puede ser futura.';

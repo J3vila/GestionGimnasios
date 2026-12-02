@@ -47,7 +47,6 @@ class Tokens
     }
     protected function verifyToken(string $id, string $tkRef)
     {
-        // Validar firma, expiración, tipo y dueño del token antes de consultar la BD
         try {
             $claims = JWT::decode($tkRef, new Key($this->container->get('config')->key_ref, 'HS256'));
         } catch (\Throwable) {

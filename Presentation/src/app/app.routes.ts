@@ -2,7 +2,6 @@ import { Routes } from '@angular/router';
 import { authGuard } from './shared/helpers/guards/auth-guard';
 import { Roles } from './shared/models/roles';
 
-// data.roles: roles que pueden entrar a cada ruta (los verifica authGuard)
 export const routes: Routes = [
     { path: '', redirectTo: 'home', pathMatch: 'full'},
     { path: 'home',
@@ -54,7 +53,7 @@ export const routes: Routes = [
         loadComponent: () => import('./components/cambiar-password/cambiar-password')
         .then(m => m.CambiarPassword)
     },
-    { path: 'descargar',  // pública: descarga de la app sin iniciar sesión
+    { path: 'descargar',
         loadComponent: () => import('./components/descargar-app/descargar-app')
         .then(m => m.DescargarApp)
     },

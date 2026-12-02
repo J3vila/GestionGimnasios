@@ -18,7 +18,6 @@ import { Router } from '@angular/router';
   styleUrl: './frm-login.css',
 })
 export class FrmLogin {
-
   private readonly srvAuth = inject(AuthService);
 
   dialogRef = inject(MatDialogRef<FrmLogin>)
@@ -52,7 +51,6 @@ login(datos : LoginForm) {
      this.srvAuth.login(datos)
       .subscribe({
         next: (res) => {
-          // login() emite true si tuvo éxito, o el código de estado HTTP si falló
           if (res === true) {
             this.dialogRef.close();
             this.router.navigate(['/home']);

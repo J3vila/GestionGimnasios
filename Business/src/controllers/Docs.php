@@ -7,10 +7,6 @@ namespace App\controllers;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 
-/**
- * Sirve la documentación interactiva OpenAPI 3 (Swagger UI) y el archivo
- * de especificación YAML de la API REST de la capa de Negocio.
- */
 final class Docs extends BaseController
 {
     public function ui(Request $request, Response $response): Response

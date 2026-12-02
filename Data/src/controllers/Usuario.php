@@ -13,7 +13,6 @@ final class Usuario
 {
     public function __construct(private ContainerInterface $container) {}
 
-    // Datos del usuario y su registro asociado (cliente, entrenador o administrativo)
     public function perfil(Request $request, Response $response, array $args): Response
     {
         $eloquent = $this->container->get('eloquent');
@@ -38,7 +37,6 @@ final class Usuario
         ]], 200);
     }
 
-    // Cambiar la contraseña propia: verifica la actual con password_verify
     public function changePassword(Request $request, Response $response, array $args): Response
     {
         $data = $request->getParsedBody();
@@ -63,7 +61,6 @@ final class Usuario
         return $this->json($response, ['message' => 'Contraseña actualizada correctamente.'], 200);
     }
 
-    // Resetear la contraseña de otro usuario (solo Admin, validado en Business)
     public function resetPassword(Request $request, Response $response, array $args): Response
     {
         $data = $request->getParsedBody();
@@ -77,7 +74,6 @@ final class Usuario
         }
 
         $user->password = password_hash($nueva, PASSWORD_DEFAULT);
-        // Al resetear se invalida la sesión abierta (token de refresco)
         $user->tkRef = '';
         $user->save();
         return $this->json($response, ['message' => 'Contraseña reseteada correctamente.'], 200);

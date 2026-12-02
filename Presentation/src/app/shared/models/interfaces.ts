@@ -6,7 +6,6 @@ export interface LoginForm {
     username : string;
     password : string;
 }
-// Respuesta paginada estándar de la API (filter/{offset}/{limit})
 export interface RespuestaPaginada<T> {
   data: T[];
   pagination: {
@@ -21,7 +20,6 @@ export interface RespuestaUno<T> {
 export interface RespuestaLista<T> {
   data: T[];
 }
-// Perfil del usuario del token
 export interface Perfil {
   id: number;
   username: string;

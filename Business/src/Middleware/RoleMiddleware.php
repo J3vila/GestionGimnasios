@@ -11,12 +11,6 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 
-/**
- * Middleware reutilizable de autorización por rol.
- * Lee los datos del token JWT (sub y rol_id), rechaza con 403 si el rol no
- * está permitido y deja usuario_id y rol_id como atributos de la petición
- * para que los controladores verifiquen la pertenencia de los datos.
- */
 final class RoleMiddleware implements MiddlewareInterface
 {
     public const ADMIN = 1;

@@ -30,7 +30,6 @@ final class Membresia extends BaseController
             $this->proxy($response, $this->data()->get('membresias/cliente/' . rawurlencode($args['id']))));
     }
 
-    // Membresías del cliente del token
     public function misMembresias(Request $request, Response $response, array $args): Response
     {
         return $this->llamar($response, function () use ($request, $response) {

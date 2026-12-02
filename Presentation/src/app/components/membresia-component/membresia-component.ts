@@ -46,7 +46,6 @@ export class MembresiaComponent implements OnInit {
   dialog = inject(MatDialog);
   panelFilterState = signal(false);
   readonly colones = colones;
-  // El Admin gestiona todas; el Cliente solo consulta las suyas
   readonly esAdmin = computed(() => this.srvAuth.userActualS().rol_id === Roles.Admin);
   readonly estados = ['Activa', 'Vencida', 'Cancelada'];
 
@@ -119,7 +118,6 @@ export class MembresiaComponent implements OnInit {
       if (membresia === undefined || membresia === false) {
         return;
       }
-      // al modificar solo se envían el plan y la fecha de inicio
       const datosEnviar = id === undefined ? membresia : { plan_id: membresia.plan_id, fecha_inicio: membresia.fecha_inicio };
       this.srvMembresia.guardar(datosEnviar, id).subscribe({
         complete: () => {
@@ -182,8 +180,6 @@ export class MembresiaComponent implements OnInit {
     this.panelFilterState.update((isOpen) => !isOpen);
   }
   onFilterChange() {
-    // El evento (input) llega antes de que Signal Forms actualice el modelo:
-    // se lee el filtro en la siguiente tarea para usar el valor ya escrito
     setTimeout(() => {
       this.filtrar();
     });

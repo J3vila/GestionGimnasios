@@ -27,7 +27,6 @@ export interface SesionesPorEstado {
   estado: string;
   cantidad: number;
 }
-// Datos para un gráfico de barras (web y PDF)
 export interface BarraGrafico {
   etiqueta: string;
   valor: number;

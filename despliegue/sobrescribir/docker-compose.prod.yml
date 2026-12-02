@@ -1,15 +1,3 @@
-# ==========================================================================
-#  Gestión de Gimnasios - despliegue de PRODUCCIÓN en una VM (Oracle Cloud, GCP, ...)
-#
-#  Uso:
-#    cp .env.prod.example .env.prod      # y editar los valores
-#    docker compose --env-file .env.prod -f docker-compose.prod.yml up -d --build
-#
-#  Separación en capas (cada red solo une capas vecinas):
-#    Internet -> proxy(Caddy) -> webpresentacion -> webnegocio -> webdatos -> db
-#              red_publica        red_presentacion   red_negocio   red_datos
-#  Solo el proxy publica puertos; ninguna otra capa es accesible desde fuera.
-# ==========================================================================
 name: gestiongimnasios
 
 services:
@@ -21,7 +9,7 @@ services:
       MYSQL_ROOT_PASSWORD_FILE: /run/secrets/db_password
       MYSQL_DATABASE: gimnasio
     volumes:
-      - ./db_dump:/docker-entrypoint-initdb.d:ro   # solo se ejecuta con el volumen vacío
+      - ./db_dump:/docker-entrypoint-initdb.d:ro
       - mysql_data:/var/lib/mysql
     secrets:
       - db_password
@@ -68,8 +56,6 @@ services:
       API_TIMEOUT: "10"
       JWT_TTL: ${JWT_TTL:-3600}
       INTERNAL_KEY: ${INTERNAL_KEY}
-      # Orígenes que pueden llamar a la API directamente (app Android/Capacitor).
-      # La web no lo necesita porque pasa por el proxy de nginx (mismo dominio).
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost,https://localhost,capacitor://localhost}
     depends_on:
       - webdatos
@@ -96,9 +82,6 @@ services:
     container_name: proxy_https
     restart: unless-stopped
     environment:
-      # Dominio público. Con un dominio real (o <ip>.sslip.io) Caddy obtiene
-      # el certificado HTTPS de Let's Encrypt automáticamente.
-      # Vacío -> ":80" (solo HTTP por el puerto 80).
       DOMAIN: ${DOMAIN:-:80}
     ports:
       - "80:80"

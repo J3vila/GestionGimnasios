@@ -10,14 +10,12 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 
 final class Usuario extends BaseController
 {
-    // Perfil del usuario del token (nombre y registro asociado)
     public function perfil(Request $request, Response $response, array $args): Response
     {
         return $this->llamar($response, fn () => $this->proxy($response,
             $this->data()->get('usuarios/perfil/' . rawurlencode((string) $request->getAttribute('usuario_id')))));
     }
 
-    // Cambiar la contraseña propia: el usuario se toma del token (sub), no del cliente
     public function changePassword(Request $request, Response $response, array $args): Response
     {
         $data = $this->leerJson($request);
@@ -33,7 +31,6 @@ final class Usuario extends BaseController
             $this->data()->patch('usuarios/password/' . rawurlencode((string) $request->getAttribute('usuario_id')), $body)));
     }
 
-    // El Admin resetea la contraseña de otro usuario
     public function resetPassword(Request $request, Response $response, array $args): Response
     {
         $data = $this->leerJson($request);

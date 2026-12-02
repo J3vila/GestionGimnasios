@@ -4,7 +4,6 @@ WORKDIR /var/www/html
 RUN a2enmod rewrite
 RUN a2enmod actions
 
-# Composer oficial (evita el hash fijo del instalador, que se rompe cuando cambia)
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 
 COPY ./Business/composer.json .

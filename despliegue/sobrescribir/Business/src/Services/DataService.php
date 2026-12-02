@@ -5,15 +5,6 @@ use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Client;
 use Psr\Http\Message\ResponseInterface;
 
-/**
- * Cliente HTTP hacia la capa de DATOS.
- *
- * Cambio para despliegue: si existe INTERNAL_KEY en el .env, se envía en la
- * cabecera X-Internal-Key. La capa de datos (cuando también tiene INTERNAL_KEY)
- * rechaza con 403 cualquier petición que no la traiga, de modo que aunque el
- * hosting obligue a que la capa de datos tenga URL pública, solo la capa de
- * negocio puede consumirla. Sin INTERNAL_KEY se comporta igual que antes.
- */
 final class DataService {
     private ClientInterface $client;
     public function __construct(object $config) {

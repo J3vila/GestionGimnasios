@@ -15,7 +15,6 @@ final class SesionValidatorTest extends TestCase
     protected function setUp(): void
     {
         $this->validator = new SesionValidator();
-        // Hora fija para que las pruebas no dependan del reloj
         $this->ahora = new \DateTimeImmutable('2026-11-29 10:00:00');
     }
 

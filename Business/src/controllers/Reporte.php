@@ -38,7 +38,6 @@ final class Reporte extends BaseController
         return $this->porRango($request, $response, 'reportes/sesiones-estado');
     }
 
-    // Valida el rango de fechas (desde <= hasta, formato Y-m-d) antes de consultar
     private function porRango(Request $request, Response $response, string $path): Response
     {
         $params = $request->getQueryParams();

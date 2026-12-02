@@ -8,7 +8,6 @@ import { PlanCreateInput, PlanModel } from '../../../shared/models/plan-model';
 
 import { form, FormField, FormRoot, max, maxLength, min, minLength, required } from '@angular/forms/signals';
 
-// Modelo del formulario (la descripción siempre es texto)
 interface PlanForm {
   nombre: string;
   duracion_dias: number;

@@ -32,9 +32,7 @@ export class EntrenadorService {
   });
 
   filtrar(parametros: ParametrosFiltro): void {
-    // un filtro nuevo vuelve a la primera página (se conserva el tamaño de página)
     this.pagina.update((p) => ({ ...p, offset: 0 }));
-    // ...parametros usando el operador spread para crear un nuevo objeto y evitar mutaciones
     this.parametros.set({ ...parametros });
   }
 

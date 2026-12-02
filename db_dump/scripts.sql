@@ -1,10 +1,7 @@
--- Gestión de Gimnasios - Script de base de datos MySQL
--- Tablas, llaves, procedimientos almacenados y datos iniciales.
 SET NAMES utf8mb4;
 CREATE DATABASE IF NOT EXISTS gimnasio CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE gimnasio;
 
--- Tablas del Sistema
 CREATE TABLE roles (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(50) NOT NULL UNIQUE
@@ -22,7 +19,7 @@ CREATE TABLE usuarios (
 
 CREATE TABLE clientes (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    usuario_id INT, -- Vinculado para login
+    usuario_id INT,
     cedula VARCHAR(20) NOT NULL UNIQUE,
     nombre_completo VARCHAR(150) NOT NULL,
     fecha_nacimiento DATE NOT NULL,
@@ -37,7 +34,7 @@ CREATE TABLE especialidades (
 
 CREATE TABLE entrenadores (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    usuario_id INT NOT NULL, -- Vinculado para login
+    usuario_id INT NOT NULL,
     especialidad_id INT NOT NULL,
     nombre_completo VARCHAR(150) NOT NULL,
     certificacion VARCHAR(50) NOT NULL UNIQUE,
@@ -48,12 +45,11 @@ CREATE TABLE entrenadores (
 
 CREATE TABLE administradores (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    usuario_id INT, -- Vinculado para login
+    usuario_id INT,
     nombre_completo VARCHAR(150) NOT NULL,
     FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
 );
 
--- Catálogo de planes de membresía
 CREATE TABLE planes (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(100) NOT NULL UNIQUE,
@@ -63,7 +59,6 @@ CREATE TABLE planes (
     activo BOOLEAN DEFAULT 1
 );
 
--- Módulo principal: membresías de los clientes
 CREATE TABLE membresias (
     id INT AUTO_INCREMENT PRIMARY KEY,
     cliente_id INT NOT NULL,
@@ -76,7 +71,6 @@ CREATE TABLE membresias (
     FOREIGN KEY (plan_id) REFERENCES planes(id)
 );
 
--- Sesiones de entrenamiento (cliente con entrenador)
 CREATE TABLE sesiones (
     id INT AUTO_INCREMENT PRIMARY KEY,
     cliente_id INT NOT NULL,
@@ -84,21 +78,15 @@ CREATE TABLE sesiones (
     fecha_hora DATETIME NOT NULL,
     estado ENUM('Programada', 'Completada', 'Cancelada') DEFAULT 'Programada',
     objetivo TEXT,
-    -- 1 solo cuando la sesión está Programada; NULL en otro caso (UNIQUE admite varios NULL),
-    -- así un horario cancelado o completado puede volver a reservarse
     slot_activo TINYINT GENERATED ALWAYS AS (IF(estado = 'Programada', 1, NULL)) STORED,
     FOREIGN KEY (cliente_id) REFERENCES clientes(id),
     FOREIGN KEY (entrenador_id) REFERENCES entrenadores(id),
-    -- evita dos sesiones programadas del mismo entrenador a la misma hora (incluso con peticiones simultáneas)
     UNIQUE KEY uq_sesion_entrenador_horario (entrenador_id, fecha_hora, slot_activo),
-    -- evita dos sesiones programadas del mismo cliente a la misma hora
     UNIQUE KEY uq_sesion_cliente_horario (cliente_id, fecha_hora, slot_activo)
 );
 
--- Procedimientos almacenados
 DELIMITER //
 
--- Reservar sesión con validación de horario
 CREATE PROCEDURE sp_crear_sesion(
     IN p_cliente_id INT,
     IN p_entrenador_id INT,
@@ -109,7 +97,6 @@ CREATE PROCEDURE sp_crear_sesion(
 BEGIN
     DECLARE v_existe INT;
 
-    -- Verificar que el entrenador no tenga otra sesión en esa hora exacta
     SELECT COUNT(*) INTO v_existe
     FROM sesiones
     WHERE entrenador_id = p_entrenador_id
@@ -119,7 +106,6 @@ BEGIN
     IF v_existe > 0 THEN
         SET p_resultado = 'Error: El entrenador ya tiene una sesión en ese horario.';
     ELSE
-        -- Verificar que el cliente no tenga otra sesión en esa hora exacta
         SELECT COUNT(*) INTO v_existe
         FROM sesiones
         WHERE cliente_id = p_cliente_id
@@ -136,7 +122,6 @@ BEGIN
     END IF;
 END //
 
--- SP para obtener las sesiones de un cliente
 CREATE PROCEDURE sp_obtener_sesiones_cliente(
     IN p_cliente_id INT
 )
@@ -150,7 +135,6 @@ BEGIN
     ORDER BY s.fecha_hora DESC;
 END //
 
--- SP para obtener las sesiones de un entrenador
 CREATE PROCEDURE sp_obtener_sesiones_entrenador(
     IN p_entrenador_id INT
 )
@@ -163,7 +147,6 @@ BEGIN
     ORDER BY s.fecha_hora DESC;
 END //
 
--- Registrar membresía: calcula la fecha de fin y el monto según el plan
 CREATE PROCEDURE sp_registrar_membresia(
     IN p_cliente_id INT,
     IN p_plan_id INT,
@@ -182,7 +165,6 @@ BEGIN
     IF v_duracion IS NULL THEN
         SET p_resultado = 'Error: El plan no existe o no está activo.';
     ELSE
-        -- Un cliente no puede tener dos membresías activas que se traslapen
         SELECT COUNT(*) INTO v_activa
         FROM membresias
         WHERE cliente_id = p_cliente_id
@@ -200,7 +182,6 @@ BEGIN
     END IF;
 END //
 
--- SP para obtener las membresías de un cliente
 CREATE PROCEDURE sp_obtener_membresias_cliente(
     IN p_cliente_id INT
 )
@@ -212,7 +193,6 @@ BEGIN
     ORDER BY m.fecha_inicio DESC;
 END //
 
--- Marca como Vencidas las membresías activas cuya fecha de fin ya pasó
 CREATE PROCEDURE sp_actualizar_membresias_vencidas()
 BEGIN
     UPDATE membresias
@@ -220,9 +200,6 @@ BEGIN
     WHERE estado = 'Activa' AND fecha_fin < CURDATE();
 END //
 
--- Procedimientos de reportes y dashboard
-
--- Métricas generales del dashboard
 CREATE PROCEDURE sp_dashboard_metricas()
 BEGIN
     CALL sp_actualizar_membresias_vencidas();
@@ -239,7 +216,6 @@ BEGIN
               AND YEAR(fecha_inicio) = YEAR(CURDATE()) AND MONTH(fecha_inicio) = MONTH(CURDATE())) AS ingresos_mes;
 END //
 
--- Reporte 1: ingresos por mes (membresías no canceladas) de un año
 CREATE PROCEDURE sp_reporte_ingresos_mensuales(
     IN p_anio INT
 )
@@ -251,7 +227,6 @@ BEGIN
     ORDER BY mes;
 END //
 
--- Reporte 2: membresías por plan en un rango de fechas
 CREATE PROCEDURE sp_reporte_membresias_por_plan(
     IN p_desde DATE,
     IN p_hasta DATE
@@ -266,7 +241,6 @@ BEGIN
     ORDER BY cantidad DESC;
 END //
 
--- Reporte 3: sesiones por entrenador en un rango de fechas
 CREATE PROCEDURE sp_reporte_sesiones_por_entrenador(
     IN p_desde DATE,
     IN p_hasta DATE
@@ -284,7 +258,6 @@ BEGIN
     ORDER BY total DESC;
 END //
 
--- Reporte 4: sesiones por estado en un rango de fechas
 CREATE PROCEDURE sp_reporte_sesiones_por_estado(
     IN p_desde DATE,
     IN p_hasta DATE
@@ -298,8 +271,6 @@ BEGIN
 END //
 
 DELIMITER ;
-
--- Datos iniciales (seeders)
 
 insert into roles (nombre) values ('Administrador');
 insert into roles (nombre) values ('Entrenador');
@@ -316,13 +287,6 @@ insert into planes (nombre, duracion_dias, precio, descripcion) values
     ('Semestral', 180, 120000.00, 'Acceso ilimitado durante 180 días'),
     ('Anual', 365, 220000.00, 'Acceso ilimitado durante 365 días');
 
--- Usuarios de prueba (contraseñas guardadas con password_hash de PHP):
---   admin      / Admin123#      (Administrador)
---   entrenador1 / Entrena123#   (Entrenador)
---   entrenador2 / Entrena123#   (Entrenador)
---   cliente01  / Cliente123#    (Cliente)
---   cliente02  / Cliente123#    (Cliente)
---   cliente03  / Cliente123#    (Cliente)
 insert into usuarios (username, password, rol_id, activo) values
     ('admin',       '$2y$12$OvturKGu4J1IM5EiLz/oDu7.nsW9VDZIN0nSe0AQTTiQd4Kfv0bIS',      1, 1),
     ('entrenador1', '$2y$12$Y4LtUSeNaKoPQRTQ6hAgG.cVslmlJsGFmeCSaAxz0mf84QTgpTYx.', 2, 1),
@@ -343,7 +307,6 @@ insert into clientes (usuario_id, cedula, nombre_completo, fecha_nacimiento, tel
     (5, '702340567', 'José Pablo Jiménez Ruiz', '1995-09-30', '8777-2002'),
     (6, '703450678', 'María José Araya Quesada', '2001-01-21', '8777-2003');
 
--- Membresías en distintos estados y meses (para reportes y dashboard)
 insert into membresias (cliente_id, plan_id, fecha_inicio, fecha_fin, monto, estado) values
     (1, 1, DATE_SUB(CURDATE(), INTERVAL 75 DAY), DATE_SUB(CURDATE(), INTERVAL 45 DAY), 25000.00, 'Vencida'),
     (1, 2, DATE_SUB(CURDATE(), INTERVAL 44 DAY), DATE_ADD(CURDATE(), INTERVAL 46 DAY), 67500.00, 'Activa'),
@@ -351,7 +314,6 @@ insert into membresias (cliente_id, plan_id, fecha_inicio, fecha_fin, monto, est
     (3, 4, DATE_SUB(CURDATE(), INTERVAL 120 DAY), DATE_ADD(CURDATE(), INTERVAL 245 DAY), 220000.00, 'Activa'),
     (2, 3, DATE_SUB(CURDATE(), INTERVAL 200 DAY), DATE_SUB(CURDATE(), INTERVAL 20 DAY), 120000.00, 'Cancelada');
 
--- Sesiones en distintos estados
 insert into sesiones (cliente_id, entrenador_id, fecha_hora, estado, objetivo) values
     (1, 1, CONCAT(DATE_SUB(CURDATE(), INTERVAL 10 DAY), ' 08:00:00'), 'Completada', 'Rutina de fuerza tren superior'),
     (2, 1, CONCAT(DATE_SUB(CURDATE(), INTERVAL 7 DAY), ' 09:00:00'), 'Completada', 'Evaluación física inicial'),

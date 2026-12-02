@@ -5,7 +5,6 @@ use DI\Container;
 
 require __DIR__ . '/../../vendor/autoload.php';
 
-
 $dotenv = Dotenv\Dotenv::createImmutable('/var/www/html');
 $dotenv->load();
 
@@ -23,7 +22,6 @@ require_once "config.php";
 require_once "conexion.php";
 require_once "eloquent.php";
 
-// Manejo centralizado de errores en JSON (igual que en la capa de Negocio)
 $displayErrors = filter_var($_ENV['APP_DEBUG'] ?? false, FILTER_VALIDATE_BOOLEAN);
 $errorMiddleware = $app->addErrorMiddleware($displayErrors, true, true);
 $defaultErrorHandler = $errorMiddleware->getDefaultErrorHandler();

@@ -14,11 +14,9 @@ use JimTools\JwtAuth\Secret;
 
 require __DIR__ . '/../../vendor/autoload.php';
 
-
 $dotenv = Dotenv\Dotenv::createImmutable('/var/www/html');
 $dotenv->load();
 
-// Zona horaria del negocio (validaciones de fechas: sesiones en el pasado, anticipación de cancelación)
 date_default_timezone_set($_ENV['APP_TZ'] ?? 'America/Costa_Rica');
 
 $container = new Container();
@@ -62,10 +60,6 @@ $errorMiddleware->setErrorHandler(
 
 $app->add(function (Request $request, RequestHandlerInterface $handler) use ($app): Response {
 	$origin = $request->getHeaderLine('Origin');
-	// Orígenes permitidos separados por coma:
-	//  - http://localhost:4200: ng serve (web)
-	//  - http://localhost: WebView de Capacitor en Android
-	//  - https://localhost y capacitor://localhost: esquemas por defecto de Capacitor
 	$allowedOrigins = array_map('trim', explode(
 		',',
 		$_ENV['CORS_ALLOWED_ORIGINS']

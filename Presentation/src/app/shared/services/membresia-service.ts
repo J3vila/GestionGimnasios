@@ -38,7 +38,6 @@ export class MembresiaService {
     this.membresias.reload();
   }
 
-  // Cliente: membresías del usuario de la sesión
   misMembresias() {
     return this.http.get<RespuestaLista<MembresiaModel>>(`${_SERVIDOR}/membresias/mis-membresias`);
   }

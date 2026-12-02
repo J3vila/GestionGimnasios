@@ -10,24 +10,20 @@ import { User } from '../models/user-model';
 import { environment } from '../../../environments/environment';
 
 const API_URL = environment.servidor + '/auth';
-// Renovar la sesión si al token le quedan 5 min o menos y hay actividad (peticiones HTTP)
 const UMBRAL_REFRESCO_S = 300;
 
 @Service()
 
 export class AuthService {
-
   private http = inject(HttpClient);
   private readonly srvTokens = inject(TokenService);
   private readonly router = inject(Router);
-  // al recargar con sesión vigente, el usuario y su rol se toman del token
   public userActualS = signal(this.isLoggedIn() ? this.userActual : new User());
   public sesionActiva = signal(this.isLoggedIn());
   private timerExp?: ReturnType<typeof setTimeout>;
-  private refrescando = false; // evita enviar varios PATCH de refresco a la vez
+  private refrescando = false;
 
   constructor() {
-    // al recargar la página con una sesión vigente, reprogramar el cierre
     if (this.isLoggedIn()) {
       this.programarCierre();
     }
@@ -35,9 +31,6 @@ export class AuthService {
 
   private programarCierre() {
     clearTimeout(this.timerExp);
-    // 1 s de margen para que el DELETE de loggout salga con un token aún válido.
-    // Siempre se usa setTimeout (aunque ms <= 0) para no hacer peticiones HTTP
-    // mientras el servicio se construye (evita dependencia circular con los interceptores).
     const ms = Math.max(this.srvTokens.tokenTimeToExp() * 1000 - 1000, 0);
     this.timerExp = setTimeout(() => {
       this.loggout();
@@ -67,25 +60,19 @@ export class AuthService {
     return !!this.srvTokens.token && !!this.srvTokens.jwtTokenExp();
   }
   doLogin(tokens  : any) {
-    //guardar los tokens
     this.srvTokens.setTokens(tokens);
-    //actualizar datos globales para usuario y rol
     this.userActualS.set(this.userActual);
     this.sesionActiva.set(true);
-    //programar el cierre de sesión al vencer el token
     this.programarCierre();
   }
   doLogOut() {
     clearTimeout(this.timerExp);
-    //Eliminar los tokens
     if (this.srvTokens.token) {
       this.srvTokens.removeTokens();
     }
-    //limpiar datos globales para usuario y rol
     this.userActualS.set(this.userActual);
     this.sesionActiva.set(false);
 
-    //navegar a la página de login
     this.router.navigate(['/login']);
   }
   public isLoggedIn() : boolean {
@@ -106,7 +93,7 @@ export class AuthService {
         {tkRef: this.srvTokens.refreshToken})
         .pipe(
           tap((tokens) => {
-            if (this.srvTokens.token) {   // si ya se cerró la sesión, ignorar la respuesta
+            if (this.srvTokens.token) {
               this.doLogin(tokens);
             }
           }),

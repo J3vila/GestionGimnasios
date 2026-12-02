@@ -47,7 +47,6 @@ final class Auth extends Tokens
 
             $tokens = $this->generateTokens($credentials);
 
-            //hay que guardar el token de refresco
             $this->saveRefreshToken((string) $credentials['id'], $tokens['tkRef']);
 
             return $this->json($response, $tokens, 200);
@@ -59,8 +58,6 @@ final class Auth extends Tokens
     }
     public function loggout(Request $request, Response $response, $args): Response
     {
-        // Verifica que quien cierra sesión envíe un token firmado perteneciente al mismo usuario
-        // (se admite token recién vencido para permitir el cierre automático tras expirar).
         if (!preg_match('/^Bearer\s+(\S+)$/i', $request->getHeaderLine('Authorization'), $match)) {
             return $this->json($response, ['error' => 'Token inválido o ausente.'], 401);
         }

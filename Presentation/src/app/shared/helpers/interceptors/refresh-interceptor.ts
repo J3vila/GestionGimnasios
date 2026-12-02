@@ -5,14 +5,11 @@ import { catchError, finalize, throwError } from 'rxjs';
 
 export const refreshInterceptor: HttpInterceptorFn = (req, next) => {
   const srvAuth = inject(AuthService);
-  // login, loggout y refresh-session: no se refresca a raíz de ellas
-  // y su 401 tiene otro significado (p.ej. credenciales inválidas)
   const esAuth = req.url.includes('/auth/');
 
   return next(req)
   .pipe(
       catchError((error: unknown) => {
-        // Si el backend rechazó el token, cerrar la sesión local
         if (!esAuth && error instanceof HttpErrorResponse && error.status === 401) {
           srvAuth.doLogOut();
         }
@@ -24,7 +21,6 @@ export const refreshInterceptor: HttpInterceptorFn = (req, next) => {
             return;
           }
           if (srvAuth.sesionVencida()) {
-            // Si el token ya venció, cerrar sesión y redirigir a login
             srvAuth.loggout();
           } else {
             srvAuth.refreshSession().subscribe();

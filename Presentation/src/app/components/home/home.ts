@@ -17,7 +17,6 @@ import { colones, fechaISO } from '../../shared/helpers/mensaje-error';
 
 const MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 
-// Dashboard de métricas (Admin) y resumen personal (Entrenador / Cliente)
 @Component({
   imports: [MatCardModule, MatIconModule, MatButtonModule, RouterLink, GraficoBarras, CarneDigital],
   selector: 'app-home',
@@ -68,7 +67,6 @@ export class Home implements OnInit {
       this.srvReporte.sesionesPorEstado(`${hoy.getFullYear()}-01-01`, `${hoy.getFullYear()}-12-31`)
         .subscribe({ next: (res) => this.estados.set(res.data) });
     } else {
-      // Próximas sesiones programadas del entrenador o del cliente
       const ahora = fechaISO(new Date());
       this.srvSesion.misSesiones().subscribe({
         next: (res) => this.proximas.set(res.data

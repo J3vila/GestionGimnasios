@@ -5,11 +5,8 @@ $container->set('config', function() {
         'key' => $_ENV['KEY'],
         'timeout' => (float) ($_ENV['API_TIMEOUT'] ?? 5),
         'jwt_ttl' => (int) ($_ENV['JWT_TTL'] ?? 3600),
-        // Clave distinta para el token de refresco: así no sirve como token de acceso.
-        // Si falta KEY_REF (imagen sin reconstruir) se deriva una clave diferente de KEY.
         'key_ref' => $_ENV['KEY_REF'] ?? hash('sha256', $_ENV['KEY'] . '|refresh'),
         'jwt_ref_ttl' => (int) ($_ENV['JWT_REF_TTL'] ?? 604800),
-        // Horas mínimas de anticipación para que un Cliente cancele su sesión (configurable en .env)
         'horas_min_cancelacion' => (int) ($_ENV['SESIONES_HORAS_MIN_CANCELACION'] ?? 24)
     ];
 });

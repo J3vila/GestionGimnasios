@@ -5,7 +5,6 @@ RUN a2enmod rewrite
 RUN a2enmod actions
 RUN docker-php-ext-install pdo pdo_mysql mysqli
 
-# Composer oficial (evita el hash fijo del instalador, que se rompe cuando cambia)
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 
 COPY ./Data/composer.json .

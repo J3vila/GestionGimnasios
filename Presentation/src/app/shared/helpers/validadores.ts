@@ -1,6 +1,5 @@
 import { RootFieldContext, SchemaPath, validate } from '@angular/forms/signals';
 
-// Valida un campo de texto contra una expresión regular
 export function matchesPattern(
   field: SchemaPath<string>,
   pattern: RegExp,
@@ -15,7 +14,6 @@ export function matchesPattern(
   });
 }
 
-// Valida que el valor (texto de un select) represente un entero positivo
 export function enteroPositivo(field: SchemaPath<string>, message: string) {
   return validate(field, (context: RootFieldContext<string>): { kind: string; message: string } | null => {
     const numericValue = Number(context.value());
@@ -26,7 +24,6 @@ export function enteroPositivo(field: SchemaPath<string>, message: string) {
   });
 }
 
-// Expresiones compartidas con los validadores de la capa de Negocio
 export const PATRONES = {
   nombre: /^[A-Za-zÑñÁÉÍÓÚáéíóú]{2,}(?: [A-Za-zÑñÁÉÍÓÚáéíóú]{2,}){1,3}$/,
   username: /^[a-z0-9]{8,16}$/,

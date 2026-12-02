@@ -20,8 +20,6 @@ class SesionModel extends Model
         'objetivo',
     ];
 
-
-    // slot_activo es una columna generada por MySQL: no se expone
     protected $hidden = ['slot_activo'];
 
     protected $casts = [

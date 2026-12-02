@@ -6,7 +6,6 @@ namespace App\Validators;
 use Respect\Validation\ValidatorBuilder as v;
 
 final class EntrenadorValidator {
-    // Campos que se pueden modificar (username y password solo al crear)
     public const CAMPOS_EDITABLES = ['especialidad_id', 'nombre_completo', 'certificacion', 'telefono'];
 
     private function reglas(): array {
@@ -47,7 +46,6 @@ final class EntrenadorValidator {
         ];
     }
 
-    // $parcial = true: solo valida los campos editables presentes (actualización)
     public function validate(array $data, bool $parcial = false): array {
         $errores = [];
 
@@ -59,7 +57,7 @@ final class EntrenadorValidator {
             $regla = $config['regla'];
             $mensaje = $config['mensaje'];
             if ($campo === 'telefono' && ($valor === null || $valor === "")) {
-                continue; // Permitir que el campo teléfono sea opcional
+                continue;
             }
             if ($regla->validate($valor)->hasFailed()) {
                 $errores[$campo] = $mensaje;

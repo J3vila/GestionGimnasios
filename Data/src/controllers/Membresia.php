@@ -147,7 +147,6 @@ class Membresia
         return $this->json($response, ['message' => $message], 201);
     }
 
-    // Modificar plan o fecha de inicio: se recalculan la fecha de fin y el monto según el plan
     public function update(Request $request, Response $response, array $args): Response
     {
         $this->container->get('eloquent');

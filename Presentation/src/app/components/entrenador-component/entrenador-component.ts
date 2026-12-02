@@ -49,7 +49,6 @@ export class EntrenadorComponent implements OnInit {
   dialog = inject(MatDialog);
   panelFilterState = signal(false);
 
-  // Paginación
   readonly opcionesPagina = [5, 10, 20];
   pageIndex = signal(0);
   pageSize = signal(5);
@@ -98,7 +97,7 @@ export class EntrenadorComponent implements OnInit {
     this.filtrarEntrenadores();
   }
   private filtrarEntrenadores() {
-    this.pageIndex.set(0); // el servicio también vuelve al offset 0
+    this.pageIndex.set(0);
     this.srvEntrenador.filtrar(this.filtro);
   }
   onPage(evento: PageEvent) {
@@ -141,7 +140,6 @@ export class EntrenadorComponent implements OnInit {
   }
   private cargar(id: number, info: boolean) {
     this.modoInfo = info;
-    // Mismo id que la última vez: la señal no cambia, así que se fuerza la recarga
     this.srvEntrenador.buscarPorId(id);
     this.srvEntrenador.entrenadorPorId.reload();
     this.buscarID.set(id);
@@ -191,8 +189,6 @@ export class EntrenadorComponent implements OnInit {
   }
 
   onFilterChange() {
-    // El evento (input) llega antes de que Signal Forms actualice el modelo:
-    // se lee el filtro en la siguiente tarea para usar el valor ya escrito
     setTimeout(() => {
       this.filtro.nombre = this.objFilter().nombre;
       this.filtro.especialidad = this.objFilter().especialidad;

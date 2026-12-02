@@ -38,7 +38,6 @@ export class App {
   protected readonly authService = inject(AuthService);
     private readonly breakpointObserver = inject(BreakpointObserver);
 
-  // true cuando el dispositivo es móvil (pantalla angosta, < 960px)
   protected readonly isMobile = toSignal(
     this.breakpointObserver
       .observe([Breakpoints.XSmall, Breakpoints.Small])
@@ -46,7 +45,6 @@ export class App {
     { initialValue: false }
   );
   menuItems = signal<MenuItem[]>([
-    // rol: roles que ven la opción (deben coincidir con data.roles de app.routes.ts)
     {label: 'Inicio', icon: 'home', route:'home', rol :[Roles.Admin, Roles.Entrenador, Roles.Cliente]},
     {label: 'Sesiones', icon: 'event', route:'sesion', rol :[Roles.Admin, Roles.Entrenador, Roles.Cliente]},
     {label: 'Membresías', icon: 'card_membership', route:'membresia', rol :[Roles.Admin, Roles.Cliente]},

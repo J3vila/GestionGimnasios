@@ -15,7 +15,6 @@ final class PasswordValidator {
             ->regex('/^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[#$@*])[\s\S]{8,64}$/');
     }
 
-    // Cambio de la contraseña propia: actual + nueva + confirmación
     public function validateChange(array $data): array {
         $errores = [];
         $actual = $data['actual'] ?? null;
@@ -37,7 +36,6 @@ final class PasswordValidator {
         return $errores;
     }
 
-    // Reseteo por parte del Admin: solo la contraseña temporal
     public function validateReset(array $data): array {
         if ($this->regla()->validate($data['nueva'] ?? null)->hasFailed()) {
             return ['nueva' => self::MENSAJE];

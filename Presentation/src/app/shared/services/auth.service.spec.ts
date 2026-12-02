@@ -10,14 +10,12 @@ import { environment } from '../../../environments/environment';
 const API = `${environment.servidor}/auth`;
 const AHORA = new Date('2026-11-19T12:00:00Z').getTime();
 
-/** Crea un JWT sin firmar válido para JwtHelperService (solo decodifica, no verifica). */
 function crearToken(payload: Record<string, unknown>): string {
   const b64 = (obj: object) =>
     btoa(JSON.stringify(obj)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
   return `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64(payload)}.firma`;
 }
 
-/** Token del usuario 7 que vence dentro de `segundos`. */
 function tokenQueVenceEn(segundos: number): string {
   return crearToken({ sub: '7', username: 'ana', rol_id: 2, exp: Math.floor(AHORA / 1000) + segundos });
 }
@@ -87,7 +85,6 @@ describe('AuthService', () => {
       guardarSesion(tokenQueVenceEn(30));
       const service = crearServicio();
 
-      // 30 s de vida - 1 s de margen = 29 s
       vi.advanceTimersByTime(28_999);
       httpTesting.expectNone(`${API}/loggout/7`);
       expect(service.sesionActiva()).toBe(true);
@@ -162,7 +159,6 @@ describe('AuthService', () => {
       service.login(credenciales).subscribe();
       httpTesting.expectOne(`${API}/login`).flush({ token: tokenQueVenceEn(3600), tkRef: 'r2' });
 
-      // el primer temporizador (9 s) ya no debe disparar el cierre
       vi.advanceTimersByTime(60_000);
       httpTesting.expectNone(`${API}/loggout/7`);
       expect(service.sesionActiva()).toBe(true);
@@ -279,7 +275,6 @@ describe('AuthService', () => {
       expect(localStorage.getItem('JWT_TOKEN')).toBe(nuevoToken);
       expect(localStorage.getItem('REFRESH_TOKEN')).toBe('refresh-nuevo');
 
-      // el cierre programado con el token viejo (14 s) ya no debe disparar
       vi.advanceTimersByTime(60_000);
       httpTesting.expectNone(`${API}/loggout/7`);
       expect(service.sesionActiva()).toBe(true);

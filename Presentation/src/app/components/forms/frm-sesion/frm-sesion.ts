@@ -21,11 +21,10 @@ interface SesionDialogData {
 interface SesionForm {
   cliente_id: string;
   entrenador_id: string;
-  fecha_hora: string;   // formato del input datetime-local: YYYY-MM-DDTHH:mm
+  fecha_hora: string;
   objetivo: string;
 }
 
-// Hora local actual en formato datetime-local (para el mínimo del input)
 function ahoraLocal(): string {
   const ahora = new Date();
   return `${fechaISO(ahora)}T${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}`;
@@ -53,12 +52,10 @@ export class FrmSesion implements OnInit {
     required(s.entrenador_id, {message: 'El entrenador es requerido'});
     enteroPositivo(s.entrenador_id, 'Entrenador inválido');
     required(s.fecha_hora, {message: 'La fecha y hora son requeridas'});
-    // RN-01: no se reserva en el pasado
     validate(s.fecha_hora, (context: RootFieldContext<string>) =>
       context.value() && context.value() <= ahoraLocal()
         ? { kind: 'pasado', message: 'No se puede reservar una sesión en el pasado' }
         : null);
-    // RN-06: objetivo opcional de máximo 500 caracteres
     maxLength(s.objetivo, 500, {message: 'El objetivo no puede tener más de 500 caracteres'});
   }, {
     submission: {
@@ -67,7 +64,6 @@ export class FrmSesion implements OnInit {
         this.dialogRef.close({
           cliente_id: Number(datos.cliente_id),
           entrenador_id: Number(datos.entrenador_id),
-          // la API intercambia la fecha en formato Y-m-d H:i:s (RN-08)
           fecha_hora: datos.fecha_hora.replace('T', ' ') + ':00',
           objetivo: datos.objetivo.trim() || null,
         });

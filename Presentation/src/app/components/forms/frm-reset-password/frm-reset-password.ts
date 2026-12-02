@@ -7,7 +7,6 @@ import { MatInputModule } from '@angular/material/input';
 import { form, FormField, FormRoot, maxLength, minLength, required } from '@angular/forms/signals';
 import { matchesPattern, MENSAJE_PASSWORD, PATRONES } from '../../../shared/helpers/validadores';
 
-// Diálogo del Admin para asignar una contraseña temporal a otro usuario
 @Component({
   imports: [MatDialogModule, MatDividerModule, MatButtonModule, MatFormFieldModule, MatInputModule, FormRoot, FormField],
   selector: 'app-frm-reset-password',

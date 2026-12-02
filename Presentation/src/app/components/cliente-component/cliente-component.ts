@@ -43,7 +43,6 @@ export class ClienteComponent implements OnInit {
   private readonly srvAuth = inject(AuthService);
   dialog = inject(MatDialog);
   panelFilterState = signal(false);
-  // Solo el Admin gestiona clientes; el Entrenador solo los consulta
   readonly esAdmin = computed(() => this.srvAuth.userActualS().rol_id === Roles.Admin);
 
   readonly opcionesPagina = [5, 10, 20];
@@ -173,8 +172,6 @@ export class ClienteComponent implements OnInit {
     this.panelFilterState.update((isOpen) => !isOpen);
   }
   onFilterChange() {
-    // El evento (input) llega antes de que Signal Forms actualice el modelo:
-    // se lee el filtro en la siguiente tarea para usar el valor ya escrito
     setTimeout(() => {
       this.filtro.nombre = this.objFilter().nombre;
       this.filtro.cedula = this.objFilter().cedula;

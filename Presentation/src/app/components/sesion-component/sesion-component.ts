@@ -52,12 +52,10 @@ export class SesionComponent implements OnInit {
   readonly esEntrenador = computed(() => this.rol() === Roles.Entrenador);
   readonly esCliente = computed(() => this.rol() === Roles.Cliente);
 
-  // true cuando el dispositivo es móvil (mismo criterio de app.ts)
   private readonly isMobile = toSignal(
     inject(BreakpointObserver).observe([Breakpoints.XSmall]).pipe(map((r) => r.matches)),
     { initialValue: false }
   );
-  // Columnas según el rol; en pantallas pequeñas solo las esenciales
   readonly displayedColumns = computed(() => {
     if (this.isMobile()) {
       return this.esAdmin()
@@ -96,7 +94,6 @@ export class SesionComponent implements OnInit {
       error: (error) => this.srvDialogo.alertar('error', mensajeError(error, 'No se pudieron cargar sus sesiones')),
     });
   }
-  // Después de cada cambio la tabla se actualiza sin recargar la página
   private refrescar() {
     if (this.esAdmin()) {
       this.srvSesion.recargar();
@@ -114,7 +111,6 @@ export class SesionComponent implements OnInit {
     this.srvSesion.paginar(evento.pageIndex * evento.pageSize, evento.pageSize);
   }
 
-  // RN-05: solo se completa una sesión cuya hora ya pasó
   yaOcurrio(sesion: SesionModel): boolean {
     return new Date(sesion.fecha_hora.replace(' ', 'T')) <= new Date();
   }
@@ -206,8 +202,6 @@ export class SesionComponent implements OnInit {
     this.panelFilterState.update((isOpen) => !isOpen);
   }
   onFilterChange() {
-    // El evento (input) llega antes de que Signal Forms actualice el modelo:
-    // se lee el filtro en la siguiente tarea para usar el valor ya escrito
     setTimeout(() => {
       this.filtrar();
     });

@@ -6,7 +6,6 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Routing\RouteCollectorProxy;
 
 $app->get('/', function (Request $request, Response $response, array $args) {
-
     $response->getBody()->write("Hola Slim - Capa de Datos Gimnasio");
     return $response;
 });

@@ -13,7 +13,6 @@ export class SesionService {
   private readonly pagina = signal({ offset: 0, limit: 5 });
   private readonly http = inject(HttpClient);
 
-  // Admin: listado paginado con filtros
   readonly sesiones = httpResource<RespuestaPaginada<SesionModel>>(() => {
     const parametros = this.parametros();
     const { offset, limit } = this.pagina();
@@ -39,7 +38,6 @@ export class SesionService {
     this.sesiones.reload();
   }
 
-  // Entrenador o Cliente: sesiones del usuario de la sesión
   misSesiones() {
     return this.http.get<RespuestaLista<SesionModel>>(`${_SERVIDOR}/sesiones/mis-sesiones`);
   }

@@ -6,7 +6,6 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use App\Validators\AdministradorValidator;
 
 class Administrador extends BaseController {
-
     public function read(Request $request, Response $response, array $args): Response {
         return $this->llamar($response, function () use ($response, $args) {
             $path = isset($args['id']) ? 'administradores/' . rawurlencode($args['id']) : 'administradores';
@@ -54,7 +53,6 @@ class Administrador extends BaseController {
             if ($administrador === null) {
                 return $this->json($response, ['error' => 'Administrativo no encontrado.'], $status === 200 ? 404 : $status);
             }
-            // Un administrativo no puede eliminarse a sí mismo
             if ((string) $administrador['usuario_id'] === (string) $request->getAttribute('usuario_id')) {
                 return $this->json($response, ['error' => 'No puede eliminar su propio usuario administrativo.'], 403);
             }

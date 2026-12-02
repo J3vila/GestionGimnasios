@@ -42,11 +42,6 @@ export function construirCodigoCarne(perfil: Perfil): string {
   return `GYM-CLI-${String(perfil.cliente_id ?? perfil.id).padStart(4, '0')}`;
 }
 
-/**
- * Integración con hardware del dispositivo mediante plugins nativos de Capacitor 8:
- *  - @capacitor/camera: captura de fotografía con cámara o galería del dispositivo.
- *  - @capacitor/preferences: persistencia local nativa (SharedPreferences en Android).
- */
 @Injectable({ providedIn: 'root' })
 export class CarneDispositivoService {
   esPlataformaNativa(): boolean {
@@ -98,10 +93,6 @@ export class CarneDispositivoService {
     return resumen;
   }
 
-  /**
-   * Abre la cámara nativa (Android) o selector de archivo/cámara (web) y devuelve
-   * la imagen en formato DataURL. Devuelve null si la persona cancela la operación.
-   */
   async capturarFoto(origen: 'camara' | 'galeria' = 'camara'): Promise<string | null> {
     try {
       const foto = await Camera.getPhoto({
@@ -122,7 +113,6 @@ export class CarneDispositivoService {
         return null;
       }
 
-      // En Android Capacitor ya redimensiona; en web reducimos si la imagen elegida es grande
       if (!this.esPlataformaNativa() && foto.dataUrl.length > UMBRAL_COMPRESION_WEB) {
         return await this.reducirImagenWeb(foto.dataUrl);
       }

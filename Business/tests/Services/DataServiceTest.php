@@ -52,10 +52,6 @@ final class DataServiceTest extends TestCase
         self::assertSame('DELETE', $history[3]['request']->getMethod());
     }
 
-    /**
-     * @param Response[] $responses
-     * @param array<int, array<string, mixed>> $history
-     */
     private function createService(array $responses, array &$history): DataService
     {
         $mock = new MockHandler($responses);

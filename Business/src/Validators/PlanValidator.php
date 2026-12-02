@@ -25,7 +25,6 @@ final class PlanValidator {
         ];
     }
 
-    // $parcial = true: solo valida los campos presentes (actualización)
     public function validate(array $data, bool $parcial = false): array {
         $errores = [];
 
@@ -35,14 +34,13 @@ final class PlanValidator {
             }
             $valor = $data[$campo] ?? null;
             if ($campo === 'descripcion' && ($valor === null || $valor === '')) {
-                continue; // La descripción es opcional
+                continue;
             }
             if ($config['regla']->validate($valor)->hasFailed()) {
                 $errores[$campo] = $config['mensaje'];
             }
         }
 
-        // El precio puede venir como entero o decimal
         if (!$parcial || array_key_exists('precio', $data)) {
             $precio = $data['precio'] ?? null;
             if ((!is_int($precio) && !is_float($precio)) || $precio <= 0) {

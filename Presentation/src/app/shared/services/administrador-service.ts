@@ -49,7 +49,7 @@ export class AdministradorService {
   }
 
   guardar(datos: AdministradorCreateInput, id?: number) {
-    if (id !== undefined) { // al modificar solo cambia el nombre
+    if (id !== undefined) {
       return this.http.put<any>(`${_SERVIDOR}/administradores/${id}`, { nombre_completo: datos.nombre_completo });
     } else {
       return this.http.post<any>(`${_SERVIDOR}/administradores`, datos);

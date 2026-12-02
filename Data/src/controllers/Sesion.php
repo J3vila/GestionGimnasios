@@ -257,7 +257,6 @@ class Sesion
         return $this->json($response, ['data' => $sesion->toArray()], 200);
     }
 
-    // 1062 = violación de índice único (uq_sesion_entrenador_horario / uq_sesion_cliente_horario)
     private function esDuplicado(QueryException $exception): bool
     {
         return (int) ($exception->errorInfo[1] ?? 0) === 1062;

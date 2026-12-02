@@ -8,9 +8,7 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Container\ContainerInterface;
 
 class Cliente {
-
     public function __construct(private ContainerInterface $container) {
-
     }
 
     public function read(Request $request, Response $response, array $args): Response {
@@ -36,7 +34,6 @@ class Cliente {
 
     public function filter(Request $request, Response $response, array $args): Response {
         $this->container->get('eloquent');
-        //?? coalescing operator to provide default values if offset or limit are not provided
         $offset = filter_var($args['offset'] ?? 0, FILTER_VALIDATE_INT);
         $limit = filter_var($args['limit'] ?? 20, FILTER_VALIDATE_INT);
         if ($offset === false || $offset < 0 || $limit === false || $limit < 1 || $limit > 100) {
@@ -46,7 +43,6 @@ class Cliente {
         }
 
         $params = $request->getQueryParams();
-        //Operador de coalescencia nula (??) para proporcionar valores predeterminados si los parámetros no están presentes
         $cedula = trim((string) ($params['cedula'] ?? ''));
         $name = trim((string) ($params['nombre'] ?? $params['nombre_completo'] ?? ''));
 
@@ -96,7 +92,6 @@ class Cliente {
 
         $username = trim((string) ($data['username'] ?? ''));
         $password = (string) ($data['password'] ?? '');
-
 
         if ($cedula === '' || mb_strlen($cedula) > 20) {
             $errors['cedula'] = 'Es obligatoria y debe tener máximo 20 caracteres.';
@@ -217,7 +212,6 @@ class Cliente {
     }
 
     public function delete(Request $request, Response $response, array $args): Response {
-
         $eloquent = $this->container->get('eloquent');
         $cliente = ClienteModel::find($args['id'] ?? null);
 
@@ -225,7 +219,6 @@ class Cliente {
             return $this->json($response, ['error' => 'Cliente no encontrado.'], 404);
         }
 
-        // Verificar si el cliente tiene sesiones o membresías registradas (historial)
         $sesionesCount = $eloquent->table('sesiones')
             ->where('cliente_id', $cliente->id)
             ->count();
@@ -238,13 +231,10 @@ class Cliente {
         }
 
         $eloquent->connection()->transaction(static function () use ($cliente): void {
-            // Obtener el ID del usuario asociado antes de eliminar el cliente
             $usuarioId = $cliente->usuario_id;
 
-            // Eliminar el cliente
             $cliente->delete();
 
-            // Eliminar el usuario relacionado
             if ($usuarioId !== null) {
                 $usuario = User::find($usuarioId);
                 if ($usuario !== null) {

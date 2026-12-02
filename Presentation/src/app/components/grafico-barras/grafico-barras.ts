@@ -1,7 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import { BarraGrafico } from '../../shared/models/reporte-model';
 
-// Gráfico de barras horizontales hecho con HTML y Tailwind (sin librerías externas)
 @Component({
   imports: [],
   selector: 'app-grafico-barras',

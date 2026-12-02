@@ -42,7 +42,6 @@ export class FrmMembresia implements OnInit {
 
   objMembresia = signal<MembresiaForm>({ cliente_id: '', plan_id: '', fecha_inicio: fechaISO(new Date()) });
 
-  // Vista previa del plan elegido (fecha de fin y monto que calculará el sistema)
   readonly resumen = computed(() => {
     const plan = this.planes().find((p) => String(p.id) === this.objMembresia().plan_id);
     const inicio = this.objMembresia().fecha_inicio;
@@ -57,7 +56,6 @@ export class FrmMembresia implements OnInit {
   frmMembresia = form(this.objMembresia, (s) => {
     required(s.cliente_id, {message: 'El cliente es requerido'});
     enteroPositivo(s.cliente_id, 'Cliente inválido');
-    // el cliente de una membresía no se cambia al editar
     disabled(s.cliente_id, () => this.isEditing);
     required(s.plan_id, {message: 'El plan es requerido'});
     enteroPositivo(s.plan_id, 'Plan inválido');
@@ -78,7 +76,6 @@ export class FrmMembresia implements OnInit {
   ngOnInit() : void {
     this.titulo = this.data.title;
     this.srvCliente.listarTodos().subscribe({ next: (res) => this.clientes.set(res.data) });
-    // solo se ofrecen planes activos (o el plan actual si se está editando)
     this.srvPlan.listarTodos().subscribe({
       next: (res) => this.planes.set(res.data.filter((p) => p.activo || p.id === this.data.data?.plan_id))
     });

@@ -8,7 +8,6 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Container\ContainerInterface;
 
 class Administrador {
-
     public function __construct(private ContainerInterface $container) {}
 
     public function read(Request $request, Response $response, array $args): Response {
@@ -163,13 +162,10 @@ class Administrador {
         }
 
         $eloquent->connection()->transaction(static function () use ($administrador): void {
-            // Obtener el ID del usuario asociado antes de eliminar el administrativo
             $usuarioId = $administrador->usuario_id;
 
-            // Eliminar el administrativo
             $administrador->delete();
 
-            // Eliminar el usuario relacionado
             if ($usuarioId !== null) {
                 $usuario = User::find($usuarioId);
                 if ($usuario !== null) {

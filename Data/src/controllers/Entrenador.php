@@ -256,7 +256,6 @@ class Entrenador {
         if ($entrenador === null) {
             return $this->json($response, ['error' => 'Entrenador no encontrado.'], 404);
         }
-        //Verificar si el entrenador a eliminar tiene sesiones asignadas
         $sesionesCount = $eloquent->table('sesiones')
             ->where('entrenador_id', $entrenador->id)
             ->count();
@@ -265,13 +264,10 @@ class Entrenador {
             return $this->json($response, ['error' => 'No se puede eliminar al entrenador porque tiene sesiones registradas.'], 409);
         }
         $eloquent->connection()->transaction(static function() use ($entrenador) : void {
-            //Obtener el ID del usuario asociado al entrenador antes de eliminar
             $usuarioId = $entrenador->usuario_id;
 
-            //Eliminar el entrenador
             $entrenador->delete();
 
-            //Eliminar el usuario relacionado
             if ($usuarioId !== null) {
                 $usuario = User::find($usuarioId);
                 if ($usuario !== null) {

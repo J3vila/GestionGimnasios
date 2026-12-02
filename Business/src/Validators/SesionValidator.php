@@ -20,7 +20,6 @@ final class SesionValidator
         return [];
     }
 
-    // $ahora permite fijar la hora actual en las pruebas unitarias
     public function validateCreate(array $data, ?\DateTimeImmutable $ahora = null): array
     {
         $errors = [];
@@ -95,13 +94,11 @@ final class SesionValidator
         return [];
     }
 
-    // RN-04: solo las sesiones Programadas se pueden modificar, cancelar o completar
     public function puedeCambiar(string $estadoActual): bool
     {
         return $estadoActual === 'Programada';
     }
 
-    // RF-02: el cliente solo cancela con la anticipación mínima configurada en .env
     public function cumpleAnticipacion(string $fechaHora, int $horasMinimas, ?\DateTimeImmutable $ahora = null): bool
     {
         $ahora ??= new \DateTimeImmutable();
@@ -109,14 +106,12 @@ final class SesionValidator
         return ($sesion->getTimestamp() - $ahora->getTimestamp()) >= $horasMinimas * 3600;
     }
 
-    // RN-05: no se marca como completada antes de su fecha y hora
     public function yaOcurrio(string $fechaHora, ?\DateTimeImmutable $ahora = null): bool
     {
         $ahora ??= new \DateTimeImmutable();
         return new \DateTimeImmutable($fechaHora) <= $ahora;
     }
 
-    // RN-01 y RN-08: formato Y-m-d H:i:s y no en el pasado
     private function validateFechaFutura(mixed $value, ?\DateTimeImmutable $ahora): ?string
     {
         if (!$this->isValidDateTime($value)) {
@@ -129,7 +124,6 @@ final class SesionValidator
         return null;
     }
 
-    // RN-06: el objetivo es opcional y tiene máximo 500 caracteres
     private function validateObjetivo(array $data): ?string
     {
         if (!array_key_exists('objetivo', $data) || $data['objetivo'] === null) {

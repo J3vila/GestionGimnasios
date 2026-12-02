@@ -6,7 +6,6 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use App\Validators\ClienteValidator;
 
 class Cliente extends BaseController {
-
     public function read(Request $request, Response $response, array $args): Response {
         return $this->llamar($response, function () use ($response, $args) {
             $path = isset($args['id']) ? 'clientes/' . rawurlencode($args['id']) : 'clientes';
@@ -39,7 +38,6 @@ class Cliente extends BaseController {
         if ($data === null) {
             return $this->json($response, ['errors' => ['body' => 'Debe enviar un objeto JSON válido']], 422);
         }
-        // Solo se reenvían los campos editables (username y password no se modifican aquí)
         $data = array_intersect_key($data, array_flip(ClienteValidator::CAMPOS_EDITABLES));
         $errors = (new ClienteValidator())->validate($data, true);
         if ($errors !== []) {

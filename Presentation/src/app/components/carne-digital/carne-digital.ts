@@ -101,7 +101,6 @@ export class CarneDigital {
         this.resumenLocal.set(resumenGuardado);
       }
     } catch {
-      // Si el almacenamiento local no está disponible, se continúa mostrando el perfil del servidor
     }
   }
 

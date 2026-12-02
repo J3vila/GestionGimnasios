@@ -4,7 +4,6 @@ namespace App\controllers;
 use App\Middleware\RoleMiddleware;
 use Slim\Routing\RouteCollectorProxy;
 
-// Roles: 1 = Administrador, 2 = Entrenador, 3 = Cliente
 $admin = new RoleMiddleware([RoleMiddleware::ADMIN]);
 $todos = new RoleMiddleware([RoleMiddleware::ADMIN, RoleMiddleware::ENTRENADOR, RoleMiddleware::CLIENTE]);
 $adminEntrenador = new RoleMiddleware([RoleMiddleware::ADMIN, RoleMiddleware::ENTRENADOR]);
@@ -13,20 +12,17 @@ $entrenadorCliente = new RoleMiddleware([RoleMiddleware::ENTRENADOR, RoleMiddlew
 $cliente = new RoleMiddleware([RoleMiddleware::CLIENTE]);
 
 $app->group('/api', function(RouteCollectorProxy $api) use ($admin, $todos, $adminEntrenador, $adminCliente, $entrenadorCliente, $cliente) {
-    // Rutas públicas (excluidas de la validación JWT en App.php)
     $api->group('/auth', function(RouteCollectorProxy $endpoint) {
         $endpoint->post('/login', Auth::class . ':login');
         $endpoint->delete('/loggout/{id}', Auth::class . ':loggout');
         $endpoint->patch('/refresh-session/{id}', Auth::class . ':refreshSession');
     });
 
-    // Documentación interactiva OpenAPI / Swagger UI (pública, excluida de JWT en App.php)
     $api->group('/docs', function(RouteCollectorProxy $endpoint) {
         $endpoint->get('[/]', Docs::class . ':ui');
         $endpoint->get('/openapi.yaml', Docs::class . ':spec');
     });
 
-    // Usuarios: fuera de /api/auth para que exijan token
     $api->group('/usuarios', function(RouteCollectorProxy $endpoint) use ($admin, $todos) {
         $endpoint->get('/perfil', Usuario::class . ':perfil')->add($todos);
         $endpoint->patch('/password', Usuario::class . ':changePassword')->add($todos);

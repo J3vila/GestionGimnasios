@@ -1,7 +1,3 @@
-# ==========================================================================
-#  Capa de DATOS (Slim + PDO/Eloquent) - Dockerfile apto para producción
-#  Contexto de build: raíz del repositorio  ->  docker build -f Data/Dockerfile .
-# ==========================================================================
 FROM php:8.5-apache
 
 WORKDIR /var/www/html

@@ -6,7 +6,6 @@ import { FrmResetPassword } from '../../components/forms/frm-reset-password/frm-
 import { UsuarioService } from './usuario-service';
 import { mensajeError } from '../helpers/mensaje-error';
 
-// Avisos y confirmaciones reutilizando el diálogo general del proyecto
 @Service()
 export class DialogoService {
   private readonly dialog = inject(MatDialog);
@@ -21,7 +20,6 @@ export class DialogoService {
     });
   }
 
-  // Devuelve true solo si el usuario presiona Aceptar
   confirmar(mensaje: string, textoAceptar = ' Sí ', textoCancelar = ' No '): Observable<boolean | undefined> {
     return this.dialog.open(DialogoGeneral, {
       width: '30vw',
@@ -31,7 +29,6 @@ export class DialogoService {
     }).afterClosed();
   }
 
-  // Flujo completo de reseteo de contraseña (Admin)
   resetearPassword(usuarioId: number | undefined, nombre: string) {
     if (usuarioId === undefined) {
       return;

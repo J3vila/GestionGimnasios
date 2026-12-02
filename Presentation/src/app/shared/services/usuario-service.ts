@@ -19,12 +19,10 @@ export class UsuarioService {
     return this.http.get<RespuestaUno<Perfil>>(`${_SERVIDOR}/usuarios/perfil`);
   }
 
-  // El usuario se toma del token en el backend, no se envía su id
   cambiarPassword(datos: CambioPassword) {
     return this.http.patch<any>(`${_SERVIDOR}/usuarios/password`, datos);
   }
 
-  // Solo Admin: contraseña temporal para otro usuario
   resetearPassword(usuarioId: number, nueva: string) {
     return this.http.patch<any>(`${_SERVIDOR}/usuarios/reset-password/${usuarioId}`, { nueva });
   }

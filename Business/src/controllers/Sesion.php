@@ -11,7 +11,6 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 
 final class Sesion extends BaseController
 {
-    // Admin: listado paginado con filtros (estado, cliente, entrenador, rango de fechas)
     public function filter(Request $request, Response $response, array $args): Response
     {
         return $this->llamar($response, function () use ($request, $response, $args) {
@@ -20,7 +19,6 @@ final class Sesion extends BaseController
         });
     }
 
-    // Entrenador o Cliente: sesiones del usuario del token
     public function misSesiones(Request $request, Response $response, array $args): Response
     {
         return $this->llamar($response, function () use ($request, $response) {
@@ -110,7 +108,6 @@ final class Sesion extends BaseController
         });
     }
 
-    // Admin: cualquier sesión Programada. Cliente: solo las suyas y con la anticipación mínima.
     public function cancel(Request $request, Response $response, array $args): Response
     {
         $validator = new SesionValidator();
@@ -141,7 +138,6 @@ final class Sesion extends BaseController
         });
     }
 
-    // Admin: cambia a Completada o Cancelada. Entrenador: solo sus sesiones y solo a Completada.
     public function updateEstado(Request $request, Response $response, array $args): Response
     {
         $validator = new SesionValidator();
@@ -178,7 +174,6 @@ final class Sesion extends BaseController
         });
     }
 
-    // Solo se eliminan sesiones Canceladas; las Completadas forman parte del historial
     public function delete(Request $request, Response $response, array $args): Response
     {
         $idErrors = (new SesionValidator())->validateId($args['id'] ?? null);
@@ -214,7 +209,6 @@ final class Sesion extends BaseController
         });
     }
 
-    // El Admin accede a todo; el Cliente y el Entrenador solo a sus propias sesiones
     private function esDuenio(Request $request, array $sesion): bool
     {
         $rol = $request->getAttribute('rol_id');

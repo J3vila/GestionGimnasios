@@ -22,7 +22,6 @@ describe('AdminComponent', () => {
     TestBed.tick();
   });
 
-  // el httpResource deja una petición pendiente: se responde antes de esperar estabilidad
   const responder = (data: unknown[]) =>
     httpTesting.expectOne((r) => r.url.includes('/administradores/filter/0/5'))
       .flush({ data, pagination: { offset: 0, limit: 5, total: data.length } });

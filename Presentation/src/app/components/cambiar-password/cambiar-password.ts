@@ -10,7 +10,6 @@ import { DialogoService } from '../../shared/services/dialogo.service';
 import { matchesPattern, MENSAJE_PASSWORD, PATRONES } from '../../shared/helpers/validadores';
 import { mensajeError } from '../../shared/helpers/mensaje-error';
 
-// Cualquier usuario autenticado cambia su propia contraseña (el backend toma el usuario del token)
 @Component({
   imports: [MatCardModule, MatButtonModule, MatFormFieldModule, MatInputModule, FormRoot, FormField],
   selector: 'app-cambiar-password',

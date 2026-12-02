@@ -6,7 +6,6 @@ namespace App\Validators;
 use Respect\Validation\ValidatorBuilder as v;
 
 final class AdministradorValidator {
-    // Campos que se pueden modificar (username y password solo al crear)
     public const CAMPOS_EDITABLES = ['nombre_completo'];
 
     private function reglas(): array {
@@ -35,7 +34,6 @@ final class AdministradorValidator {
         ];
     }
 
-    // $parcial = true: solo valida los campos editables presentes (actualización)
     public function validate(array $data, bool $parcial = false): array {
         $errores = [];
 

@@ -4,12 +4,10 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 
-// Evento del navegador que permite instalar la web como app (Chrome / Android)
 interface EventoInstalacion extends Event {
   prompt(): Promise<void>;
 }
 
-// Página pública para descargar la app Android o crear el acceso directo en iOS/Android
 @Component({
   imports: [MatCardModule, MatButtonModule, MatIconModule, RouterLink],
   selector: 'app-descargar-app',

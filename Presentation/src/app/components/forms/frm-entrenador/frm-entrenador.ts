@@ -16,7 +16,6 @@ interface EntrenadorDialogData {
   info?: boolean;
 }
 
-// Modelo del formulario: la especialidad viene de un <select>, por eso es texto
 interface EntrenadorForm {
   especialidad_id: string;
   nombre_completo: string;
@@ -76,7 +75,7 @@ export class FrmEntrenador implements OnInit {
       matchesPattern(s.password, PATRONES.password, MENSAJE_PASSWORD);
     }
 
-    matchesPattern(s.telefono, PATRONES.telefono, "Formato de teléfono inválido (####-####)", true); // opcional, igual que en el backend
+    matchesPattern(s.telefono, PATRONES.telefono, "Formato de teléfono inválido (####-####)", true);
   }, {
     submission: {
       action: async () => {

@@ -124,8 +124,6 @@ export class PlanComponent implements OnInit {
     this.panelFilterState.update((isOpen) => !isOpen);
   }
   onFilterChange() {
-    // El evento (input) llega antes de que Signal Forms actualice el modelo:
-    // se lee el filtro en la siguiente tarea para usar el valor ya escrito
     setTimeout(() => {
       this.filtro.nombre = this.objFilter().nombre;
       this.filtrar();

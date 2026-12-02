@@ -33,7 +33,6 @@ export class ReportesComponent implements OnInit {
   readonly formatoColones = (v: number) => colones(v);
   readonly meses = MESES;
 
-  // Filtros: año para ingresos y rango de fechas para los demás reportes
   objFiltro = signal({
     anio: new Date().getFullYear(),
     desde: `${new Date().getFullYear()}-01-01`,
@@ -49,7 +48,6 @@ export class ReportesComponent implements OnInit {
   porEntrenador = signal<SesionesPorEntrenador[]>([]);
   porEstado = signal<SesionesPorEstado[]>([]);
 
-  // Datos para los gráficos de barras
   readonly barrasIngresos = computed<BarraGrafico[]>(() =>
     this.ingresos().map((f) => ({ etiqueta: MESES[f.mes - 1], valor: Number(f.total) })));
   readonly barrasPlan = computed<BarraGrafico[]>(() =>

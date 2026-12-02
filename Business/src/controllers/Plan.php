@@ -6,7 +6,6 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use App\Validators\PlanValidator;
 
 class Plan extends BaseController {
-
     public function read(Request $request, Response $response, array $args): Response {
         return $this->llamar($response, function () use ($response, $args) {
             $path = isset($args['id']) ? 'planes/' . rawurlencode($args['id']) : 'planes';

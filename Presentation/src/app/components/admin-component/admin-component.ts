@@ -37,7 +37,6 @@ export class AdminComponent implements OnInit {
   private readonly srvAuth = inject(AuthService);
   dialog = inject(MatDialog);
   panelFilterState = signal(false);
-  // id del usuario de la sesión: no puede eliminarse a sí mismo
   readonly usuarioActual = computed(() => Number(this.srvAuth.userActualS().id));
 
   readonly opcionesPagina = [5, 10, 20];
@@ -159,8 +158,6 @@ export class AdminComponent implements OnInit {
     this.panelFilterState.update((isOpen) => !isOpen);
   }
   onFilterChange() {
-    // El evento (input) llega antes de que Signal Forms actualice el modelo:
-    // se lee el filtro en la siguiente tarea para usar el valor ya escrito
     setTimeout(() => {
       this.filtro.nombre = this.objFilter().nombre;
       this.filtrar();
