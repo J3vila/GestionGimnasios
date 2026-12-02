@@ -35,12 +35,11 @@
 
                     @for(item of menuItems(); track item.label) {
                     @if (item.rol.includes(authService.userActualS().rol_id)) {
-                    <mat-list-item>
-                        <a [routerLink]="item.route" (click)="isMobile() && sidenav.close()">
-                            <mat-icon aria-hidden="true">{{item.icon}}</mat-icon>
-                            {{item.label}}
-                        </a>
-                    </mat-list-item>
+                    <a mat-list-item [routerLink]="item.route" routerLinkActive #rla="routerLinkActive"
+                        [activated]="rla.isActive" (click)="isMobile() && sidenav.close()">
+                        <mat-icon matListItemIcon aria-hidden="true">{{item.icon}}</mat-icon>
+                        <span matListItemTitle>{{item.label}}</span>
+                    </a>
                     }
                     }
                 </mat-nav-list>

@@ -17,9 +17,18 @@ Plataforma empresarial distribuida y móvil para administrar un gimnasio: client
 
 | Nombre | Carné |
 |---|---|
-| Jose Hernández Avendaño | CC4F893 |
+| Jose Hernández Avendaño | C4F893 |
 | Emanuel Zambrano Campos | C4L139 |
 | Joseph Evila Solís | C4E985 |
+
+## Entregables
+
+- Video del proyecto: <https://gestion-gimnasios-video.web.app>
+- Plataforma web publicada: <https://gestion-gimnasios-ucr.web.app>
+- Descarga de la app móvil: <https://gestion-gimnasios-ucr.web.app/descargar>
+- Documento técnico: [`docs/documento-tecnico.pdf`](docs/documento-tecnico.pdf)
+- Presentación: [`docs/presentacion.pdf`](docs/presentacion.pdf)
+- Manual de usuario: [`docs/manual-usuario.md`](docs/manual-usuario.md)
 
 ## Requisitos
 
@@ -69,6 +78,8 @@ Incluye **Mi Carné Digital** con integración de hardware nativo mediante **Cap
 
 - `docs/openapi.yaml`: especificación OpenAPI 3 (Swagger) de la API, servida de forma interactiva en `/api/docs` (y descargable en `/api/docs/openapi.yaml` para importar en Postman).
 - `docs/manual-usuario.md`: guía de uso por rol.
+- `docs/documento-tecnico.pdf`: arquitectura, modelo de datos, API e instalación.
+- `docs/presentacion.pdf`: diapositivas de la exposición.
 
 ## Estructura
 
