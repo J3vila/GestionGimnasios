@@ -1,53 +1,61 @@
-<main class="p-3 sm:p-6 grid gap-6">
+<div class="p-3 sm:p-6 grid gap-6">
   <header>
     <h1 class="text-2xl font-extrabold">Hola, {{ perfil()?.nombre_completo ?? '' }}</h1>
     <p class="text-gray-600">{{ esAdmin() ? 'Panel de control del gimnasio' : 'Bienvenido a su gimnasio' }}</p>
   </header>
 
   @if (esAdmin()) {
-    <section aria-label="Indicadores principales" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-      @for (t of tarjetas(); track t.titulo) {
-        <a [routerLink]="t.ruta" class="flex items-center gap-4 bg-white rounded-lg shadow p-4 hover:shadow-md focus:outline-none focus:ring-4 focus:ring-blue-300">
-          <span class="flex items-center justify-center w-12 h-12 rounded-full text-white {{ t.color }}" aria-hidden="true">
-            <mat-icon>{{ t.icono }}</mat-icon>
-          </span>
-          <span>
-            <span class="block text-sm text-gray-600">{{ t.titulo }}</span>
-            <span class="block text-2xl font-bold">{{ t.valor }}</span>
-          </span>
-        </a>
-      }
-    </section>
+  <section aria-label="Indicadores principales" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+    @for (t of tarjetas(); track t.titulo) {
+    <a [routerLink]="t.ruta"
+      class="flex items-center gap-4 bg-white rounded-lg shadow p-4 hover:shadow-md focus:outline-none focus:ring-4 focus:ring-blue-300">
+      <span class="flex items-center justify-center w-12 h-12 rounded-full text-white {{ t.color }}" aria-hidden="true">
+        <mat-icon>{{ t.icono }}</mat-icon>
+      </span>
+      <span>
+        <span class="block text-sm text-gray-600">{{ t.titulo }}</span>
+        <span class="block text-2xl font-bold">{{ t.valor }}</span>
+      </span>
+    </a>
+    }
+  </section>
 
-    <section class="grid gap-6 lg:grid-cols-2">
-      <article class="bg-white rounded-lg shadow p-4">
-        <app-grafico-barras titulo="Ingresos por mes (año actual)" [barras]="barrasIngresos()" [formato]="formatoColones" />
-      </article>
-      <article class="bg-white rounded-lg shadow p-4">
-        <app-grafico-barras titulo="Sesiones por estado (año actual)" [barras]="barrasEstados()" />
-      </article>
-    </section>
-    <div class="flex justify-end">
-      <a mat-flat-button routerLink="/reportes"><mat-icon>bar_chart</mat-icon> Ver reportes completos</a>
-    </div>
+  <section class="grid gap-6 lg:grid-cols-2">
+    <article class="bg-white rounded-lg shadow p-4">
+      <app-grafico-barras titulo="Ingresos por mes (año actual)" [barras]="barrasIngresos()"
+        [formato]="formatoColones" />
+    </article>
+    <article class="bg-white rounded-lg shadow p-4">
+      <app-grafico-barras titulo="Sesiones por estado (año actual)" [barras]="barrasEstados()" />
+    </article>
+  </section>
+  <div class="flex justify-end">
+    <a mat-flat-button routerLink="/reportes"><mat-icon>bar_chart</mat-icon> Ver reportes completos</a>
+  </div>
+
+  <app-carne-digital [perfil]="perfil()" />
   } @else {
+  <div class="grid gap-6 lg:grid-cols-2 items-start">
+    <app-carne-digital [perfil]="perfil()" />
+
     <section class="bg-white rounded-lg shadow p-4" aria-labelledby="titulo-proximas">
       <h2 id="titulo-proximas" class="text-lg font-bold mb-3">Próximas sesiones</h2>
       @if (proximas().length === 0) {
-        <p class="text-gray-600">No tiene sesiones programadas.</p>
+      <p class="text-gray-600">No tiene sesiones programadas.</p>
       }
       <ul class="grid gap-2">
         @for (s of proximas(); track s.id) {
-          <li class="flex flex-wrap justify-between gap-2 border-b pb-2">
-            <span class="font-medium">{{ s.fecha_hora }}</span>
-            <span>{{ s.entrenador ?? s.cliente }}</span>
-            <span class="text-gray-600">{{ s.objetivo }}</span>
-          </li>
+        <li class="flex flex-wrap justify-between gap-2 border-b pb-2">
+          <span class="font-medium">{{ s.fecha_hora }}</span>
+          <span>{{ s.entrenador ?? s.cliente }}</span>
+          <span class="text-gray-600">{{ s.objetivo }}</span>
+        </li>
         }
       </ul>
       <div class="flex justify-end mt-3">
         <a mat-flat-button routerLink="/sesion"><mat-icon>event</mat-icon> Ver mis sesiones</a>
       </div>
     </section>
+  </div>
   }
-</main>
+</div>

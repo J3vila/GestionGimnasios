@@ -1,58 +1,66 @@
-<section class="flex">
-    <mat-toolbar class="header">
-        <button matIconButton class="botonMenu" (click)="sidenav.toggle();" aria-label="Abrir o cerrar el menú"
-                [matTooltip]="sidenav.opened ? 'Cerrar menu' : 'Abrir menu'" matTooltipPosition="right"
-                 [disabled]="!authService.sesionActiva()">
-                <mat-icon>menu</mat-icon>
-        </button>
-        <div class="me-4 flex">
-            <button mat-icon-button [matMenuTriggerFor]="menu" #menuTrigger class="botonMenu" aria-label="Menú de usuario">
-                <mat-icon>person</mat-icon>
+<div class="app-shell flex">
+    <header>
+        <mat-toolbar class="header">
+            <button matIconButton type="button" class="botonMenu" (click)="sidenav.toggle();"
+                [attr.aria-label]="sidenav.opened ? 'Cerrar menú lateral' : 'Abrir menú lateral'"
+                [matTooltip]="sidenav.opened ? 'Cerrar menú' : 'Abrir menú'" matTooltipPosition="right"
+                [disabled]="!authService.sesionActiva()">
+                <mat-icon aria-hidden="true">menu</mat-icon>
             </button>
-        </div>
-        <mat-menu #menu="matMenu">
-            <button mat-menu-item [routerLink]="['/login']" [hidden]="authService.sesionActiva()">Iniciar Sesión</button>
-            <button mat-menu-item (click)="loggout();" [hidden]="!authService.sesionActiva()">Cerrar Sesión</button>
-            <mat-divider></mat-divider>
-            <button mat-menu-item [routerLink]="['/changePassw']" [hidden]="!authService.sesionActiva()" >Cambiar contraseña</button>
-        </mat-menu>
-    </mat-toolbar>
+            <div class="me-4 flex">
+                <button mat-icon-button type="button" [matMenuTriggerFor]="menu" #menuTrigger class="botonMenu"
+                    aria-label="Menú de usuario" matTooltip="Menú de usuario">
+                    <mat-icon aria-hidden="true">person</mat-icon>
+                </button>
+            </div>
+            <mat-menu #menu="matMenu">
+                <button mat-menu-item [routerLink]="['/login']" [hidden]="authService.sesionActiva()">Iniciar
+                    Sesión</button>
+                <button mat-menu-item (click)="loggout();" [hidden]="!authService.sesionActiva()">Cerrar Sesión</button>
+                <mat-divider></mat-divider>
+                <button mat-menu-item [routerLink]="['/changePassw']" [hidden]="!authService.sesionActiva()">Cambiar
+                    contraseña</button>
+            </mat-menu>
+        </mat-toolbar>
+    </header>
 
     <mat-sidenav-container class="container">
-        <mat-sidenav #sidenav class="sidenav"
-            [mode]="isMobile() ? 'over' : 'side'"
-            [opened]="authService.sesionActiva() && !isMobile()"
-        >
-            
-            <mat-nav-list>
-                <!--mat-list-item class="bg-amber-300! rounded-sm!">{{authService.userActualS().nombre}}</mat-list-item-->
-                <mat-list-item class="bg-amber-300! rounded-sm!">{{authService.userActualS().username}}</mat-list-item>
-                <hr>
+        <mat-sidenav #sidenav class="sidenav" [mode]="isMobile() ? 'over' : 'side'"
+            [opened]="authService.sesionActiva() && !isMobile()">
+            <nav aria-label="Menú principal">
+                <mat-nav-list>
+                    <mat-list-item
+                        class="bg-amber-300! rounded-sm!">{{authService.userActualS().username}}</mat-list-item>
+                    <hr>
 
-                @for(item of menuItems(); track item.label) {
+                    @for(item of menuItems(); track item.label) {
                     @if (item.rol.includes(authService.userActualS().rol_id)) {
-                        <mat-list-item >
-                            <a href="" [routerLink]="item.route" (click)="isMobile() && sidenav.close()">
-                                <mat-icon>{{item.icon}}</mat-icon>
-                                {{item.label}}
-                            </a>
-                        </mat-list-item>
+                    <mat-list-item>
+                        <a [routerLink]="item.route" (click)="isMobile() && sidenav.close()">
+                            <mat-icon aria-hidden="true">{{item.icon}}</mat-icon>
+                            {{item.label}}
+                        </a>
+                    </mat-list-item>
                     }
-                }
-            </mat-nav-list>
+                    }
+                </mat-nav-list>
+            </nav>
         </mat-sidenav>
-        
+
         <mat-sidenav-content>
-            <!--app-loading-compmonent></app-loading-compmonent-->
-            <router-outlet />
+            <main id="contenido-principal">
+                <router-outlet />
+            </main>
         </mat-sidenav-content>
 
     </mat-sidenav-container>
 
-    <mat-toolbar class="footer">
-        <span class="font-bold! text-[0.65rem]!">
-            @2026 Gestión de Gimnasios. Todos los derechos reservados.
-        </span>
-    </mat-toolbar>
+    <footer>
+        <mat-toolbar class="footer">
+            <span class="font-bold! text-[0.65rem]!">
+                ©2026 Gestión de Gimnasios. Todos los derechos reservados.
+            </span>
+        </mat-toolbar>
+    </footer>
 
-</section>
+</div>

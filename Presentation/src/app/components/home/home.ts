@@ -12,13 +12,14 @@ import { SesionModel } from '../../shared/models/sesion-model';
 import { Perfil } from '../../shared/models/interfaces';
 import { Roles } from '../../shared/models/roles';
 import { GraficoBarras } from '../grafico-barras/grafico-barras';
+import { CarneDigital } from '../carne-digital/carne-digital';
 import { colones, fechaISO } from '../../shared/helpers/mensaje-error';
 
 const MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 
 // Dashboard de métricas (Admin) y resumen personal (Entrenador / Cliente)
 @Component({
-  imports: [MatCardModule, MatIconModule, MatButtonModule, RouterLink, GraficoBarras],
+  imports: [MatCardModule, MatIconModule, MatButtonModule, RouterLink, GraficoBarras, CarneDigital],
   selector: 'app-home',
   templateUrl: './home.html',
 })

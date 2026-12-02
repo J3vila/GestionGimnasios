@@ -31,6 +31,7 @@ COPY ./Business/public ./public
 COPY ./Business/src ./src
 COPY ./Business/tests ./tests
 COPY ./Business/phpunit.xml ./
+COPY ./docs/openapi.yaml ./docs/openapi.yaml
 
 RUN if [ "$COMPOSER_DEV" = "1" ]; then composer dump-autoload --optimize; \
     else composer dump-autoload --optimize --no-dev; fi

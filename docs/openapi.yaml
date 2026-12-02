@@ -15,6 +15,8 @@ info:
     - Códigos: 200, 201, 401 (token inválido o ausente), 403 (rol o pertenencia no permitidos),
       404 (no existe), 409 (conflicto de agenda o de estado), 422 (datos inválidos), 502 (capa de datos no disponible).
 servers:
+  - url: /api
+    description: Servidor actual (Swagger UI integrado)
   - url: http://localhost:9090/api
     description: Docker Compose (contenedor web_negocio)
   - url: http://localhost:4200/api
@@ -68,11 +70,12 @@ paths:
   /auth/loggout/{id}:
     delete:
       tags: [Autenticación]
-      summary: Cierra la sesión (invalida el token de refresco)
-      security: []
+      summary: Cierra la sesión (invalida el token de refresco del usuario autenticado)
       parameters: [{ $ref: '#/components/parameters/Id' }]
       responses:
         '200': { $ref: '#/components/responses/Mensaje' }
+        '401': { $ref: '#/components/responses/NoAutorizado' }
+        '403': { $ref: '#/components/responses/Prohibido' }
 
   /usuarios/perfil:
     get:

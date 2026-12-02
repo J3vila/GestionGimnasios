@@ -21,10 +21,6 @@ $dotenv->load();
 // Zona horaria del negocio (validaciones de fechas: sesiones en el pasado, anticipación de cancelación)
 date_default_timezone_set($_ENV['APP_TZ'] ?? 'America/Costa_Rica');
 
-// APP_DEBUG=true solo en desarrollo: en producción no se muestran trazas ni errores internos al cliente
-$appDebug = filter_var($_ENV['APP_DEBUG'] ?? false, FILTER_VALIDATE_BOOLEAN);
-ini_set('display_errors', $appDebug ? '1' : '0');
-
 $container = new Container();
 
 AppFactory::setContainer($container);
@@ -39,13 +35,22 @@ require_once "routes.php";
 $app->add(new JwtAuthentication(
 	new Options(isSecure: false),
 	new FirebaseDecoder(new Secret($_ENV['KEY'], 'HS256')),
-	[new RequestPathRule(
-        ['/'], 
-        ['/api/auth'])]
+	[
+		new RequestPathRule(
+			['/'],
+			['/api/auth', '/api/docs']
+		)
+	]
 ));
 
-$errorMiddleware = $app->addErrorMiddleware($appDebug, true, true);
-$errorMiddleware->setErrorHandler(AuthorizationException::class,
+$displayErrors = filter_var($_ENV['APP_DEBUG'] ?? false, FILTER_VALIDATE_BOOLEAN);
+$errorMiddleware = $app->addErrorMiddleware($displayErrors, true, true);
+$defaultErrorHandler = $errorMiddleware->getDefaultErrorHandler();
+if ($defaultErrorHandler instanceof \Slim\Handlers\ErrorHandler) {
+	$defaultErrorHandler->forceContentType('application/json');
+}
+$errorMiddleware->setErrorHandler(
+	AuthorizationException::class,
 	function ($request, AuthorizationException $exception, bool $displayErrorDetails) use ($app) {
 		$response = $app->getResponseFactory()->createResponse(401);
 		$response->getBody()->write(json_encode([
@@ -58,13 +63,14 @@ $errorMiddleware->setErrorHandler(AuthorizationException::class,
 $app->add(function (Request $request, RequestHandlerInterface $handler) use ($app): Response {
 	$origin = $request->getHeaderLine('Origin');
 	// Orígenes permitidos separados por coma:
-	//  - http://localhost:4200 -> ng serve (web)
-	//  - http://localhost      -> WebView de Capacitor en Android (androidScheme: 'http')
-	//  - https://localhost / capacitor://localhost -> esquemas por defecto de Capacitor (Android / iOS)
-	$allowedOrigins = array_map('trim', explode(',',
+	//  - http://localhost:4200: ng serve (web)
+	//  - http://localhost: WebView de Capacitor en Android
+	//  - https://localhost y capacitor://localhost: esquemas por defecto de Capacitor
+	$allowedOrigins = array_map('trim', explode(
+		',',
 		$_ENV['CORS_ALLOWED_ORIGINS']
-			?? $_ENV['CORS_ALLOWED_ORIGIN']
-			?? 'http://localhost:4200,http://localhost:4300,http://localhost,https://localhost,capacitor://localhost'
+		?? $_ENV['CORS_ALLOWED_ORIGIN']
+		?? 'http://localhost:4200,http://localhost:4300,http://localhost,https://localhost,capacitor://localhost'
 	));
 	$isAllowed = $origin !== '' && in_array($origin, $allowedOrigins, true);
 

@@ -2,15 +2,24 @@
 
 Proyecto Final de **IF0009 Desarrollo de Software IV** (UCR, Sede del Caribe, II ciclo 2026).
 
+
 Plataforma empresarial distribuida y móvil para administrar un gimnasio: clientes, entrenadores, planes y membresías, sesiones de entrenamiento, reportes y usuarios por rol. Está construida en capas, cada una en su propio contenedor Docker, siguiendo la arquitectura del proyecto CitasMedicas trabajado en clase.
 
 | Capa | Tecnología | Contenedor | Puerto |
 |---|---|---|---|
 | Base de datos | MySQL 9.7 | `base_datos` | 3307 |
-| API de Datos (repositorios / ORM) | PHP 8.5, Slim 4, Eloquent | `web_datos` | 8080 |
+| API de Datos (repositorios / ORM) | PHP 8.5, Slim 4, Eloquent | `web_datos` | interno (sin puerto publicado) |
 | API de Negocio (servicios, validación, JWT, roles) | PHP 8.5, Slim 4, Respect/Validation, Guzzle, firebase/php-jwt | `web_negocio` | 9090 |
 | Front-end web (SPA) | Angular 22, Angular Material, Signal Forms, Tailwind, servido por Nginx | `web_presentacion` | 4200 |
 | App móvil | La misma SPA empaquetada con Capacitor 8 (Android) | — | — |
+
+## Integrantes del equipo
+
+| Nombre | Carné |
+|---|---|
+| Jose Hernández Avendaño | CC4F893 |
+| Emanuel Zambrano Campos | C4L139 |
+| Joseph Evila Solís | C4E985 |
 
 ## Requisitos
 
@@ -29,7 +38,8 @@ La primera vez se construyen las imágenes y MySQL ejecuta `db_dump/scripts.sql`
 
 - Plataforma web: <http://localhost:4200>
 - API de Negocio: <http://localhost:9090/api>
-- API de Datos (solo la usa Negocio): <http://localhost:8080/api>
+- Documentación interactiva (Swagger UI): <http://localhost:9090/api/docs> (también en <http://localhost:4200/api/docs>)
+- API de Datos: solo accesible para Negocio dentro de la red de Docker (sin puerto publicado).
 
 > Para reinicializar la base de datos desde cero: `docker compose down`, borrar la carpeta `mysql/` y volver a ejecutar `docker compose up -d`.
 
@@ -49,14 +59,15 @@ docker exec web_negocio vendor/bin/phpunit --testdox
 
 ### App móvil (Android)
 
-1. En `Presentation/src/environments/environment.android.ts` poner la IP de la PC en la red Wi-Fi (el teléfono y la PC deben estar en la misma red). En el emulador se usa `http://10.0.2.2:9090/api`.
-2. Compilar y sincronizar: `pnpm run build:android` (dentro de `Presentation/`).
-3. Abrir `Presentation/android` en Android Studio o compilar con `gradlew assembleDebug` e instalar el APK (`adb install`).
+Incluye **Mi Carné Digital** con integración de hardware nativo mediante **Capacitor 8**: cámara/galería (`@capacitor/camera`) y almacenamiento local persistente (`@capacitor/preferences`).
+
+1. En `Presentation/src/environments/environment.android.ts` poner la IP de la PC en la red Wi-Fi (el teléfono y la PC deben estar en la misma red). En el emulador de Android Studio se usa `http://10.0.2.2:9090/api`.
+2. Compilar y sincronizar los plugins de Capacitor: `pnpm run build:android` (dentro de `Presentation/`).
+3. Abrir `Presentation/android` en Android Studio (`pnpm run android`) o compilar el APK con `.\android\gradlew.bat -p android assembleDebug` (genera `Presentation/android/app/build/outputs/apk/debug/app-debug.apk`).
 
 ## Documentación
 
-- `docs/documento-tecnico.md`: introducción, arquitectura, diagrama de componentes, modelo E-R, diseño de la API y reglas de negocio.
-- `docs/openapi.yaml`: especificación OpenAPI 3 (Swagger) de la API; se puede abrir en <https://editor.swagger.io> o importar en Postman.
+- `docs/openapi.yaml`: especificación OpenAPI 3 (Swagger) de la API, servida de forma interactiva en `/api/docs` (y descargable en `/api/docs/openapi.yaml` para importar en Postman).
 - `docs/manual-usuario.md`: guía de uso por rol.
 
 ## Estructura
@@ -67,7 +78,7 @@ GestionGimnasios/
 ├── Data/            API de Datos (controllers, Models Eloquent)
 ├── Presentation/    Angular (web) + Capacitor (android) + Dockerfile Nginx
 ├── db_dump/         scripts.sql (tablas, PK/FK, procedimientos, seeders)
-├── docs/            Documentación técnica, OpenAPI y manual de usuario
+├── docs/            Especificación OpenAPI y manual de usuario
 ├── docker-compose.yml
 └── db_password.txt  Contraseña de MySQL (Docker secret, solo desarrollo)
 ```

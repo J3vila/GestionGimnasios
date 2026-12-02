@@ -17,8 +17,11 @@ RUN apt update && apt install -y git
 
 RUN composer install
 
-RUN composer dump-autoload
-
+COPY ./Business/public ./public
+COPY ./Business/src ./src
 COPY ./Business/tests ./tests
+COPY ./docs/openapi.yaml ./docs/openapi.yaml
+
+RUN composer dump-autoload
 
 RUN sed -i 's/DocumentRoot.*$/DocumentRoot \/var\/www\/html\/public/' /etc/apache2/sites-enabled/000-default.conf

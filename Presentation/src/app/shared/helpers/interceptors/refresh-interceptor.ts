@@ -12,7 +12,7 @@ export const refreshInterceptor: HttpInterceptorFn = (req, next) => {
   return next(req)
   .pipe(
       catchError((error: unknown) => {
-        // el backend rechazó el token (vencido o inválido) → cerrar la sesión local
+        // Si el backend rechazó el token, cerrar la sesión local
         if (!esAuth && error instanceof HttpErrorResponse && error.status === 401) {
           srvAuth.doLogOut();
         }
@@ -24,7 +24,7 @@ export const refreshInterceptor: HttpInterceptorFn = (req, next) => {
             return;
           }
           if (srvAuth.sesionVencida()) {
-            // hay token pero ya venció → cerrar sesión y mostrar login
+            // Si el token ya venció, cerrar sesión y redirigir a login
             srvAuth.loggout();
           } else {
             srvAuth.refreshSession().subscribe();
